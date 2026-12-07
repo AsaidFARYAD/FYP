@@ -29,6 +29,9 @@ This file records every decision that goes beyond, or clarifies, the SDD. Each e
 | D-21 | 2026-12-07 | Login is allowed before email verification. FR-1.3 restricts only posting jobs, sending offers and publishing a shop (`requireVerifiedEmail` middleware). Suspended, blocked and deactivated accounts cannot log in | SDD FR-1.3 |
 | D-22 | 2026-12-07 | The provider profile is not created at registration. It waits for O-5 (Inc. 2) | Waiting on O-5 |
 | D-23 | 2026-12-07 | Package approval for Inc. 1 Part B: `jsonwebtoken`, `nodemailer`, `helmet`, `cors`, `express-rate-limit`, `express-validator` (server); `react-router`, `axios`, `i18next`, `react-i18next` (client, installed when pages are built) | Team |
+| D-24 | 2026-12-07 | Visual direction B "Trusted Local" approved (Figma file `sTfz3ho3M4NQjNV0RBn29X`). Colours: forest `#0F5A3C`, saffron `#E3A23A`, ink `#1C1B17`, stone `#6B665C`, line `#E6E0D2`, cream `#FAF7F0`. Fonts (all OFL, free): Fraunces headings, Inter body, Noto Nastaliq Urdu for Urdu headings, Noto Sans Arabic for Urdu body, Noto Sans Devanagari for Hindi. Photos: Unsplash License (free, commercial use, no attribution required). Icons: Lucide (ISC). Untitled UI and Airbnb kits used as layout reference only, nothing copied | Team |
+| D-25 | 2026-12-07 | The Figma Starter plan's tool-call limit stopped the Figma work after the foundations and atom components. The team chose to build the rest of the design directly in code from the approved direction B. The Figma file remains the visual reference | Team |
+| D-26 | 2026-12-07 | Fonts are loaded from Google Fonts (free, OFL) with only the weights used. Icons are Lucide SVG paths copied into `components/ui/Icon.jsx` (ISC licence), so no icon package is added. Pages whose increment is not built show an honest "Coming soon, Increment N" page | Inc. 1 front end |
 
 ## Open: must be decided before the increment named
 

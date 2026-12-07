@@ -1,11 +1,108 @@
 {
   "app": {
-    "name": "Community Hub"
+    "name": "Community Hub",
+    "tagline": "Local services, jobs and shops in your area"
   },
   "language": {
     "select": "Language"
   },
-  "setup": {
-    "ready": "Frontend setup is working."
+  "nav": {
+    "main": "Main navigation",
+    "menu": "Open menu",
+    "close": "Close menu",
+    "login": "Log in",
+    "signup": "Sign up",
+    "notifications": "Notifications",
+    "account": "My account",
+    "search": "Find a provider",
+    "map": "Map",
+    "shops": "Local shops",
+    "becomeProvider": "For providers",
+    "postJob": "Post a job",
+    "myJobs": "My jobs",
+    "offers": "Offers",
+    "reviews": "Reviews",
+    "dashboard": "Dashboard",
+    "requests": "Requests",
+    "profile": "Profile",
+    "verification": "Verification",
+    "shopEditor": "My shop",
+    "catalogue": "Catalogue",
+    "shopOffers": "Promotions",
+    "verifications": "Verifications",
+    "reports": "Reports",
+    "categories": "Categories",
+    "aiModel": "AI model"
+  },
+  "home": {
+    "eyebrow": "Local services · Vehari",
+    "title": "Reliable hands, right around the corner.",
+    "subtitle": "Find verified electricians, plumbers, tailors and more near you. Compare offers, hire with confidence, and review the work."
+  },
+  "search": {
+    "label": "Search for a service",
+    "what": "What do you need?",
+    "whatPlaceholder": "e.g. AC not cooling",
+    "where": "Where?",
+    "wherePlaceholder": "Your area",
+    "when": "When?",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "thisWeek": "This week",
+    "flexible": "I'm flexible",
+    "submit": "Search"
+  },
+  "trust": {
+    "verifiedTitle": "CNIC-verified providers",
+    "verifiedText": "The admin checks identity before a provider gets the verified badge.",
+    "compareTitle": "Compare offers, then hire",
+    "compareText": "See price, time and rating side by side. You choose who comes.",
+    "languageTitle": "Your language, everywhere",
+    "languageText": "Use Community Hub in English, Urdu or Hindi."
+  },
+  "categories": {
+    "title": "Browse by service",
+    "viewAll": "All categories",
+    "loading": "Loading categories…",
+    "error": "Categories could not be loaded. Is the server running?",
+    "retry": "Try again"
+  },
+  "providers": {
+    "title": "Recommended near you",
+    "subtitle": "Ranked by distance, rating and reliability.",
+    "sample": "Sample providers for design preview",
+    "visitCharge": "visit charge",
+    "viewProfile": "View profile",
+    "verified": "Verified",
+    "available": "Available",
+    "busy": "Busy",
+    "reviewCount": "{{count}} reviews",
+    "why": "Why: {{reason}}",
+    "rating": "Rating {{score}} out of 5"
+  },
+  "reasons": {
+    "exactMatchClose": "exact category match, very close to you",
+    "highRatingOnTime": "high rating and finishes jobs on time",
+    "closest": "closest verified provider",
+    "availableToday": "available today in your area"
+  },
+  "join": {
+    "title": "Are you a skilled worker or a shop owner?",
+    "text": "Create a free profile, get verified, and receive job requests from people near you.",
+    "provider": "Join as a provider",
+    "shop": "Create a shop page"
+  },
+  "footer": {
+    "about": "A final year project at COMSATS University Islamabad, Vehari Campus.",
+    "photos": "Photos: Unsplash"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "text": "This page is planned for Increment {{increment}}.",
+    "back": "Back to home"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
   }
 }

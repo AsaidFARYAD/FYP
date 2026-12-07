@@ -1,0 +1,26 @@
+// UI-1: one navigation bar whose links depend on the role; every link has a translation.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { NAV_LINKS, ROLES, linksForRole } from '../../src/routes/navigation.js';
+
+const load = (code) => JSON.parse(readFileSync(new URL(`../../src/i18n/locales/${code}.json`, import.meta.url), 'utf8'));
+
+test('every role, including guest, has navigation links', () => {
+  for (const role of Object.values(ROLES)) assert.ok(linksForRole(role).length > 0, role);
+});
+
+test('the four SDD roles plus guest, and no other', () => {
+  assert.deepEqual(Object.keys(NAV_LINKS).sort(), ['admin', 'guest', 'provider', 'shop_owner', 'user']);
+});
+
+test('unknown roles fall back to the guest links', () => {
+  assert.equal(linksForRole('superuser'), NAV_LINKS.guest);
+});
+
+test('every link label exists in all three languages', () => {
+  for (const code of ['en', 'ur', 'hi']) {
+    const nav = load(code).nav;
+    for (const links of Object.values(NAV_LINKS)) for (const l of links) assert.ok(nav[l.key], `${code}: nav.${l.key}`);
+  }
+});

@@ -1,31 +1,80 @@
 @import "tailwindcss";
 
-/* Design tokens. Colours are chosen to meet WCAG 2.1 AA contrast (USE-5).
-   The full 3D-inspired design system is built in Increment 1. */
+/* Design tokens: visual direction B "Trusted Local" (decision D-24).
+   The same values are the Figma variables in the "CH · Color" and "CH · Size" collections.
+   Text and background pairs are chosen to meet WCAG 2.1 AA contrast (USE-5). */
 @theme {
-  --color-surface: #eef2f7;
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
-  --color-brand: #0f766e;
-  --color-brand-strong: #115e59;
-  --font-sans: "Inter", "Noto Nastaliq Urdu", "Noto Sans Devanagari", system-ui, sans-serif;
+  --color-forest: #0f5a3c;
+  --color-forest-dark: #0a4029;
+  --color-forest-tint: #e3eee7;
+  --color-saffron: #e3a23a;
+  --color-saffron-tint: #fbf0dc;
+  --color-ink: #1c1b17;
+  --color-stone: #6b665c;
+  --color-cream: #faf7f0;
+  --color-card: #ffffff;
+  --color-sunken: #f2eee4;
+  --color-line: #e6e0d2;
+  --color-line-strong: #cfc7b4;
+  --color-success: #1a7f4b;
+  --color-warning: #8a5a12;
+  --color-danger: #b42318;
+  --color-danger-tint: #fdecea;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
 }
 
-/* Body text at least 14 px (UI-2). */
+/* Each language gets its own script font. Urdu body text uses Noto Sans Arabic and
+   Urdu headings use Noto Nastaliq Urdu, which needs a taller line height. */
+:root:lang(ur) {
+  --font-sans: "Noto Sans Arabic", "Inter", system-ui, sans-serif;
+  --font-display: "Noto Nastaliq Urdu", "Noto Sans Arabic", serif;
+}
+:root:lang(hi) {
+  --font-sans: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+  --font-display: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+}
+
+/* Body text is at least 14 px (UI-2): text-sm is the smallest size used for reading. */
 html {
   font-size: 16px;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+:root:lang(ur) body {
+  line-height: 1.8;
 }
 
-/* Depth through layered shadows and a slight perspective, not WebGL,
-   to stay within the 3-second home page target (PER-3). */
-@utility card-3d {
-  background: #ffffff;
-  border-radius: 1rem;
-  box-shadow:
-    0 1px 2px rgb(15 23 42 / 0.06),
-    0 8px 24px rgb(15 23 42 / 0.08),
-    0 24px 48px rgb(15 23 42 / 0.06);
-  transform: perspective(900px) rotateX(1deg);
+@utility font-display {
+  font-family: var(--font-display);
+}
+/* Nastaliq letters are tall: give Urdu headings more room and no negative tracking. */
+:root:lang(ur) .font-display {
+  line-height: 2 !important;
+  letter-spacing: 0 !important;
+}
+
+/* Numbers, prices and distances stay left-to-right inside Urdu text (UI-5). */
+@utility ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Visible keyboard focus everywhere (USE-5). */
+:focus-visible {
+  outline: 3px solid var(--color-saffron);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -33,4 +82,9 @@ html {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Nastaliq is much taller than Latin text at the same size, so the Urdu hero title is smaller. */
+:root:lang(ur) .hero-title {
+  font-size: clamp(30px, 6vw, 54px);
 }

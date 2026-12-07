@@ -9,9 +9,9 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 |---|---|
 | Project setup (client / server / ai-service) | Done |
 | Increment 1 backend (models, auth, categories, seeds) | Done: 67 server tests passing |
-| Frontend UI build | **Phase 1 (inspection) done.** Phase 2 waits for the Figma design |
+| Frontend UI build | **Phase 1 (inspection) done.** **Phase 2 (design system + home page) built in code** from Figma direction B |
 | Increments 2–6 backend | Not started |
-| Git | Initialised 2026-12-07, branch `main` (local only) |
+| Git | Initialised 2026-12-07, branch `main`. Remote `origin` = github.com/AsaidFARYAD/FYP (public, not pushed yet) |
 
 ---
 
@@ -36,3 +36,37 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 
 ### Phase 2 attempt: rolled back (2026-12-07)
 A coded purple/3D design system and homepage were built, then rolled back at the team's request: the UI will be designed in Figma first and Phase 2 redone from the approved frames. The client is back to its pre-Phase-2 state. The rolled-back code is kept in Git history (first commit `2388dba`) for reference only.
+
+### Figma design: visual direction (2026-12-07)
+- Figma file: https://www.figma.com/design/sTfz3ho3M4NQjNV0RBn29X (created and edited through the Figma integration).
+- Three directions were built as real frames (desktop home, Urdu RTL mobile, notes): A Warm Marketplace, B Trusted Local, C Precision.
+- **Direction B "Trusted Local" approved by the team.** Tokens, fonts and licences are recorded in decision D-24.
+- Checked: Urdu RTL reading order for mixed numbers (numbers kept as separate LTR text), no phone numbers shown (SEC-6), sample data labelled.
+- Not possible: copying Figma Community files (Untitled UI, Airbnb kit) through the integration; they were used as layout references only. Koala UI's Figma file is paid, so it was not used.
+
+### Figma design system (2026-12-07), in progress
+- Page "02 · Design system" created in the Figma file.
+- Done and checked by screenshot: 18 colour variables and 17 size variables (spacing, radius, 40/48 px control heights); 19 text styles (EN Fraunces/Inter, UR Noto Nastaliq Urdu/Noto Sans Arabic, HI Noto Sans Devanagari; smallest body size 14 px for UI-2); a Foundations board; atom components bound to the variables: Button (4 variants × 2 sizes), Input (Default/Focus/Error, LTR and RTL, required * and error message under the field for UI-4), Chip, Badge (Verified/Available/Busy/Pending/Sample), Rating, Notification bell, Language switcher (EN/UR/HI).
+- Not done: pattern components (role navigation bar, provider card, search bar, category tile). The Figma Starter plan's MCP tool-call limit was reached before they could be built. A first attempt failed on a script error, so a partial "Components · Patterns" board may be on the canvas; it is removed and rebuilt by the next attempt.
+
+### Phase 2: design system and home page in code (2026-12-07)
+Built from the approved direction B after the Figma plan limit was reached (D-25, D-26).
+
+**Installed** (approved in D-23): `react-router`, `i18next`, `react-i18next`, `axios`.
+
+**Built**
+- Tokens in `client/src/styles/index.css` (same values as the Figma variables); per-language fonts (Fraunces/Inter, Noto Nastaliq Urdu/Noto Sans Arabic, Noto Sans Devanagari); `ltr-nums` keeps numbers left-to-right inside Urdu.
+- i18n (`src/i18n/index.js`): EN/UR/HI, remembered in localStorage; `<html lang dir>` follow the language, so Urdu turns the page right-to-left.
+- UI components (`components/ui`): Icon, Button (40/48 px, UI-2), TextField (required *, message under the field, UI-4), Badge, Rating, LanguageSwitcher.
+- Layout: common NavBar with role-based links (UI-1, `routes/navigation.js`), mobile menu, Footer.
+- Home page: photo hero with search (what/where/when), trust row, categories **from the real `GET /api/categories?type=service`** with loading and error states, recommended providers (**clearly labelled sample data** until Increment 2; UI-3 fields; no phone, SEC-6), join band.
+- `utils/format.js`: Rs. prices and DD/MM/YYYY dates (UI-5), distance, category name by language (D-15).
+- Routes: home, "Coming soon (Increment N)" for planned pages, 404.
+- Photos copied into `client/src/assets/photos` with `CREDITS.md` (Unsplash License).
+
+**Verified**
+- `npm test` (client): 12 passing (locale key parity, formats, navigation per role).
+- `npm run build`: succeeds (JS 409 kB, 133 kB gzip; CSS 27 kB).
+- Checked in the browser at 1440 px, 1024 px and 375 px: English, Urdu (RTL, Nastaliq headings, numbers stay LTR, no horizontal scroll) and Hindi. Categories loaded from the running server.
+
+**Not done yet**: login/register pages, AuthContext (the navbar shows guest links for everyone), and every page after the home page. The JS bundle (133 kB gzip) has not been measured against PER-3 on a real phone.

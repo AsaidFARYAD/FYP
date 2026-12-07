@@ -4,9 +4,9 @@
 // must have the same keys.
 
 export const LANGUAGES = Object.freeze([
-  { code: 'en', label: 'English', dir: 'ltr' },
-  { code: 'ur', label: 'اردو', dir: 'rtl' },
-  { code: 'hi', label: 'हिन्दी', dir: 'ltr' },
+  { code: 'en', label: 'English', short: 'EN', dir: 'ltr' },
+  { code: 'ur', label: 'اردو', short: 'اردو', dir: 'rtl' },
+  { code: 'hi', label: 'हिन्दी', short: 'हिन्दी', dir: 'ltr' },
 ]);
 
 export const DEFAULT_LANGUAGE = 'en';
