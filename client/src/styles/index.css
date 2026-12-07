@@ -1,148 +1,36 @@
 @import "tailwindcss";
 
-/* =========================================================================
-   Community Hub design tokens: deep purple and white.
-   Every text/background pair used below meets WCAG 2.1 AA contrast (USE-5).
-   ========================================================================= */
+/* Design tokens. Colours are chosen to meet WCAG 2.1 AA contrast (USE-5).
+   The full 3D-inspired design system is built in Increment 1. */
 @theme {
-  /* Brand purple */
-  --color-brand-50: #f5f3ff;
-  --color-brand-100: #ede9fe;
-  --color-brand-200: #ddd6fe;
-  --color-brand-300: #c4b5fd;
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #7c3aed;
-  --color-brand-700: #6d28d9;
-  --color-brand-800: #5b21b6;
-  --color-brand-900: #4c1d95;
-  --color-brand-950: #2e1065;
-
-  /* Neutrals with a slight purple tint */
-  --color-surface: #faf9fd;
-  --color-ink: #1e1b2e;
-  --color-ink-muted: #5b5770;
-  --color-ink-subtle: #8a85a0;
-  --color-line: #e8e5f0;
-
-  /* Status */
-  --color-success-50: #ecfdf5;
-  --color-success-600: #059669;
-  --color-success-700: #047857;
-  --color-warning-50: #fffbeb;
-  --color-warning-600: #d97706;
-  --color-warning-700: #b45309;
-  --color-danger-50: #fef2f2;
-  --color-danger-600: #dc2626;
-  --color-danger-700: #b91c1c;
-  --color-info-50: #eff6ff;
-  --color-info-700: #1d4ed8;
-
-  /* Typography: fonts are bundled locally (no external font service) */
-  --font-sans: "Inter Variable", "Noto Naskh Arabic Variable", "Noto Sans Devanagari Variable", system-ui, sans-serif;
-  --font-urdu: "Noto Naskh Arabic Variable", "Inter Variable", system-ui, sans-serif;
-  --font-hindi: "Noto Sans Devanagari Variable", "Inter Variable", system-ui, sans-serif;
-
-  /* Depth */
-  --shadow-soft: 0 1px 2px rgb(46 16 101 / 0.05), 0 4px 12px rgb(46 16 101 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(46 16 101 / 0.06), 0 12px 28px rgb(46 16 101 / 0.1), 0 28px 56px rgb(46 16 101 / 0.08);
-  --shadow-glow: 0 10px 40px rgb(124 58 237 / 0.35);
-
-  --radius-card: 1.25rem;
-
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-float-slow: float 9s ease-in-out infinite;
-  --animate-fade-up: fade-up 0.6s ease-out both;
-
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-  }
-  @keyframes fade-up {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  --color-surface: #eef2f7;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-brand: #0f766e;
+  --color-brand-strong: #115e59;
+  --font-sans: "Inter", "Noto Nastaliq Urdu", "Noto Sans Devanagari", system-ui, sans-serif;
 }
 
-/* ------------------------------------------------------------------ base */
-@layer base {
-  html {
-    font-size: 16px; /* body text >= 14 px (UI-2) */
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    @apply bg-surface text-ink font-sans antialiased;
-    line-height: 1.6;
-  }
-  /* Script-specific fonts and line height, switched by <html lang> */
-  html[lang="ur"] body { font-family: var(--font-urdu); line-height: 1.9; }
-  html[lang="hi"] body { font-family: var(--font-hindi); line-height: 1.75; }
-
-  /* Numbers, phone numbers and prices stay left-to-right inside Urdu text */
-  .ltr-nums { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-
-  :focus-visible {
-    outline: 3px solid var(--color-brand-500);
-    outline-offset: 2px;
-    border-radius: 0.5rem;
-  }
-  ::selection { background: var(--color-brand-200); }
+/* Body text at least 14 px (UI-2). */
+html {
+  font-size: 16px;
 }
 
-/* ------------------------------------------------------- reusable effects */
-@utility glass {
-  background: rgb(255 255 255 / 0.72);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  border: 1px solid rgb(255 255 255 / 0.6);
+/* Depth through layered shadows and a slight perspective, not WebGL,
+   to stay within the 3-second home page target (PER-3). */
+@utility card-3d {
+  background: #ffffff;
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 8px 24px rgb(15 23 42 / 0.08),
+    0 24px 48px rgb(15 23 42 / 0.06);
+  transform: perspective(900px) rotateX(1deg);
 }
 
-@utility glass-dark {
-  background: rgb(46 16 101 / 0.35);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgb(255 255 255 / 0.14);
-}
-
-@utility hero-gradient {
-  background:
-    radial-gradient(60% 80% at 85% 10%, rgb(167 139 250 / 0.45) 0%, transparent 60%),
-    radial-gradient(50% 60% at 10% 90%, rgb(124 58 237 / 0.4) 0%, transparent 60%),
-    linear-gradient(135deg, #2e1065 0%, #4c1d95 45%, #6d28d9 100%);
-}
-
-@utility text-gradient {
-  background: linear-gradient(90deg, #ddd6fe, #ffffff 50%, #c4b5fd);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Gentle 3D tilt for cards in the hero scene. Pure CSS, no 3D library (PER-3). */
-@utility scene-3d {
-  perspective: 1400px;
-  transform-style: preserve-3d;
-}
-
-@utility card-tilt {
-  transform: rotateX(8deg) rotateY(-14deg);
-  transform-style: preserve-3d;
-}
-
-/* Mirror the tilt direction for right-to-left (Urdu) pages */
-[dir="rtl"] .card-tilt { transform: rotateX(8deg) rotateY(14deg); }
-
-@utility grid-dots {
-  background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-/* Respect users who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  * {
+    transition: none !important;
+    animation: none !important;
   }
 }

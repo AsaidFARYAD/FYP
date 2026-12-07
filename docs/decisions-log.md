@@ -29,9 +29,6 @@ This file records every decision that goes beyond, or clarifies, the SDD. Each e
 | D-21 | 2026-12-07 | Login is allowed before email verification. FR-1.3 restricts only posting jobs, sending offers and publishing a shop (`requireVerifiedEmail` middleware). Suspended, blocked and deactivated accounts cannot log in | SDD FR-1.3 |
 | D-22 | 2026-12-07 | The provider profile is not created at registration. It waits for O-5 (Inc. 2) | Waiting on O-5 |
 | D-23 | 2026-12-07 | Package approval for Inc. 1 Part B: `jsonwebtoken`, `nodemailer`, `helmet`, `cors`, `express-rate-limit`, `express-validator` (server); `react-router`, `axios`, `i18next`, `react-i18next` (client, installed when pages are built) | Team |
-| D-24 | 2026-12-07 | The UI is built ahead of backend Increments 2–6. Screens without an API use sample data from `client/src/preview-data/` and always show a "Preview data" badge; it is removed when the real API is connected | Team (frontend request) |
-| D-25 | 2026-12-07 | Visual direction: deep purple and white, CSS-only 3D-inspired effects (no WebGL, PER-3). Built directly in code, with no Figma. Old SDD mockups are not the visual reference; SDD requirements are unchanged | Team (frontend request) |
-| D-26 | 2026-12-07 | Client packages approved for Phase 2: `lucide-react` (icons, ISC) and self-hosted fonts `@fontsource-variable/inter`, `noto-naskh-arabic`, `noto-sans-devanagari` (OFL). Urdu uses Naskh, not Nastaliq, for readability at UI sizes and correct rendering of mixed numbers | Team |
 
 ## Open: must be decided before the increment named
 
