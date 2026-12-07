@@ -1,0 +1,41 @@
+// Builds the Express application with the middleware chain of SDD Figure 4.2:
+//   security headers -> CORS -> rate limiter -> JSON body
+//   -> (per route) JWT authentication -> role guard -> input validation -> handler
+//   -> not found -> error handler
+import express from 'express';
+import { databaseState } from './database/connect.js';
+import { securityHeaders, corsPolicy } from './middleware/securityHeaders.js';
+import { createApiLimiter, createAuthLimiter } from './middleware/rateLimiter.js';
+import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createUsersRouter } from './modules/users/users.routes.js';
+import {
+  createCategoriesRouter,
+  createAdminCategoriesRouter,
+} from './modules/categories/categories.routes.js';
+
+export function createApp() {
+  const app = express();
+
+  app.disable('x-powered-by'); // do not advertise the framework (SEC-7)
+  app.set('trust proxy', 1); // correct client IPs for rate limiting behind a host's proxy
+
+  app.use(securityHeaders);
+  app.use(corsPolicy());
+  app.use('/api', createApiLimiter());
+  app.use(express.json({ limit: '100kb' }));
+
+  app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok', service: 'api', database: databaseState() });
+  });
+
+  app.use('/api/auth', createAuthRouter({ authLimiter: createAuthLimiter() }));
+  app.use('/api/users', createUsersRouter());
+  app.use('/api/categories', createCategoriesRouter());
+  app.use('/api/admin/categories', createAdminCategoriesRouter());
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
+}

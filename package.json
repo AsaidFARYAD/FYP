@@ -1,0 +1,17 @@
+{
+  "name": "community-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shortcuts so commands can be run from the project root. Each part keeps its own package.json; nothing is installed here.",
+  "scripts": {
+    "test": "npm --prefix server test && npm --prefix client test",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "db:sync": "npm --prefix server run db:sync",
+    "seed:settings": "npm --prefix server run seed:settings",
+    "seed:categories": "npm --prefix server run seed:categories",
+    "seed:admin": "npm --prefix server run seed:admin"
+  }
+}

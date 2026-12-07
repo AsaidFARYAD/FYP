@@ -1,0 +1,37 @@
+# ---- Secrets (never commit real values; see each .env.example) ----
+.env
+.env.*
+!.env.example
+
+# ---- Node ----
+node_modules/
+npm-debug.log*
+client/dist/
+coverage/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---- Uploaded files (SEC-5: CNIC images must never reach Git) ----
+server/storage/uploads/public/*
+server/storage/uploads/private/*
+server/storage/backups/*
+!server/storage/**/.gitkeep
+
+# ---- Trained model files (stored in ai-service/models, tracked in modelVersions) ----
+ai-service/models/*
+!ai-service/models/.gitkeep
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- Claude Code local settings ----
+.claude/settings.local.json

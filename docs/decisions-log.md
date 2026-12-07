@@ -1,0 +1,53 @@
+# Decisions log
+
+This file records every decision that goes beyond, or clarifies, the SDD. Each entry says who decided and when. Open items stay **OPEN** until the team or the supervisor decides them.
+
+## Decided
+
+| # | Date | Decision | Source |
+|---|---|---|---|
+| D-1 | 2026-12-07 | Three separate projects: `client/`, `server/`, `ai-service/` | Team (approved structure) |
+| D-2 | 2026-12-07 | Exactly the 15 collections of SDD Fig. 4.21. No organizations or memberships collections | SDD + team |
+| D-3 | 2026-12-07 | Express owns all business data. The AI service never modifies MongoDB business records | Team correction 6 |
+| D-4 | 2026-12-07 | AI endpoints are protected by a shared key in the `X-API-Key` header | SDD CI-3 + team |
+| D-5 | 2026-12-07 | Separate folders for validators, constants and database; authentication, authorization and ownership kept separate (`middleware/authenticate`, `middleware/authorize`, `policies/`) | Team corrections 4–5 |
+| D-6 | 2026-12-07 | UI translation (English, Urdu, Hindi) lives only in `client/src/i18n/locales/`. It is separate from AI language support (English + Roman Urdu) | Team rule 10 |
+| D-7 | 2026-12-07 | React build tool: Vite 8. Tailwind 4 through `@tailwindcss/vite` | SDD names no build tool |
+| D-8 | 2026-12-07 | Tests use built-in tools where possible: `node:test` for server and client, `pytest` for the AI service | Team correction 11 |
+| D-9 | 2026-12-07 | Mongoose stays on 8.x as the SDD specifies, although 9.x exists | SDD Table 1.2 |
+| D-10 | 2026-12-07 | Environment files are loaded with Node's built-in `--env-file`, so no `dotenv` package is needed | Minimal dependencies |
+| D-11 | 2026-12-07 | Keep `bcrypt` as the SDD names it. Version 6 ships prebuilt binaries, so Windows needs no C++ build tools. Installed in Inc. 1 | SDD Table 1.2 |
+| D-12 | 2026-12-07 | (O-1) `users.role` values are `user`, `provider`, `shop_owner`, `admin`. `shop_owner` is the code spelling of the SDD's "shop owner" | Team |
+| D-13 | 2026-12-07 | (O-2) Phone OTP is out of scope. The admin checks the phone number manually during verification | Team |
+| D-14 | 2026-12-07 | (O-3) Admins are created only by the seed script; there is no admin-creation endpoint | Team |
+| D-15 | 2026-12-07 | (O-4) In the Hindi UI, category names show the English `name`. No schema change | Team |
+| D-16 | 2026-12-07 | `trainingSamples.language` values are `en` and `roman_ur`, the code spelling of the SDD's "en / roman ur" (same rule as D-12) | Follows D-12 |
+| D-17 | 2026-12-07 | Email-verification links last 24 hours and password-reset links 60 minutes (SDD says only "time-limited"). Only a SHA-256 hash of each link token is stored | Inc. 1 design |
+| D-18 | 2026-12-07 | Rate limits (SEC-7): 300 requests per 15 min per IP for the API; 20 per 15 min for `/api/auth/*` | Inc. 1 design |
+| D-19 | 2026-12-07 | A password reset raises `tokenVersion`, so every existing session ends | Inc. 1 design, SEC-2 |
+| D-20 | 2026-12-07 | Added `POST /api/auth/resend-verification`, required by Fig. 4.3 ("[expired] resend link") but missing from Table 4.2 | SDD Fig. 4.3 |
+| D-21 | 2026-12-07 | Login is allowed before email verification. FR-1.3 restricts only posting jobs, sending offers and publishing a shop (`requireVerifiedEmail` middleware). Suspended, blocked and deactivated accounts cannot log in | SDD FR-1.3 |
+| D-22 | 2026-12-07 | The provider profile is not created at registration. It waits for O-5 (Inc. 2) | Waiting on O-5 |
+| D-23 | 2026-12-07 | Package approval for Inc. 1 Part B: `jsonwebtoken`, `nodemailer`, `helmet`, `cors`, `express-rate-limit`, `express-validator` (server); `react-router`, `axios`, `i18next`, `react-i18next` (client, installed when pages are built) | Team |
+| D-24 | 2026-12-07 | The UI is built ahead of backend Increments 2–6. Screens without an API use sample data from `client/src/preview-data/` and always show a "Preview data" badge; it is removed when the real API is connected | Team (frontend request) |
+| D-25 | 2026-12-07 | Visual direction: deep purple and white, CSS-only 3D-inspired effects (no WebGL, PER-3). Built directly in code, with no Figma. Old SDD mockups are not the visual reference; SDD requirements are unchanged | Team (frontend request) |
+| D-26 | 2026-12-07 | Client packages approved for Phase 2: `lucide-react` (icons, ISC) and self-hosted fonts `@fontsource-variable/inter`, `noto-naskh-arabic`, `noto-sans-devanagari` (OFL). Urdu uses Naskh, not Nastaliq, for readability at UI sizes and correct rendering of mixed numbers | Team |
+
+## Open: must be decided before the increment named
+
+| # | Needed by | Question |
+|---|---|---|
+| O-5 | Inc. 2 | Is the provider profile created at registration or on first save? Is `serviceLocation` required before appearing in search? |
+| O-6 | Inc. 3 | Notifications are planned for Inc. 5, but Inc. 3 must "notify matching providers". Build the basic notification service in Inc. 3? |
+| O-7 | Inc. 3 | Verification queue is planned for Inc. 6, but offers need verified providers (BR-1) in Inc. 3. Use seed data for testing? |
+| O-8 | Inc. 3 | After a direct request is declined or times out (2 h), what happens to the job? What is `acceptedOfferId` for a direct hire? |
+| O-9 | Inc. 3 | Duplicate-run protection for scheduler jobs: idempotent conditional updates only, or also a lock stored in a field of the `settings` document (a schema change)? No new collection is allowed |
+| O-10 | Inc. 4 | Retraining data: should the AI service read `trainingSamples` read-only (Fig. 2.1, 4.7.2), or should Express send the samples in the `/retrain` request (SDD 4.3: "the only component allowed to read and write the database")? |
+| O-11 | Inc. 4 | Who writes `modelVersions`? Recommended under D-3: the AI service returns metrics and Express writes the record |
+| O-12 | Inc. 4 | Does the 1,500-sample dataset exist yet? |
+| O-13 | Inc. 5 | Does the review window start at `completedAt` or `confirmedAt`? Who may review a shop, and is there a unique index on (reviewer, shop)? |
+| O-14 | Inc. 5 | Shop keyword search through the AI: the dataset covers service categories only |
+| O-15 | Inc. 6 | Category merge: what happens to jobs, providers and samples that reference the merged category? Where are warnings recorded? |
+| O-16 | Inc. 6 | Free hosting usually wipes local disks on restart, which affects uploaded files and model files. Where are they kept in production? Is `mongodump` available on the host? |
+| O-17 | Inc. 5 | Shop timings format: the SDD gives `{day, open, close}` only. The model uses `mon`…`sun` and 24-hour `HH:MM` for now. Confirm, and say how "closed all day" is shown |
+| O-18 | Inc. 5 | The SDD lists the 15 service categories but no shop categories (the mockup shows "Electrical goods"). Which shop categories should be seeded? Or are they added by the admin only? |
