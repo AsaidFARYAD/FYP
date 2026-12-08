@@ -34,3 +34,15 @@ export const mongoIdParam = (name = 'id') =>
   param(name).isMongoId().withMessage('Invalid identifier.');
 
 export { body, param, query };
+
+// A map point sent as { lat, lng } (D-30: chosen by a pin on the map or "Use my location").
+// Both numbers are needed; the service turns them into a GeoJSON point.
+export const locationField = (field) => [
+  body(`${field}.lat`).optional()
+    .isFloat({ min: -90, max: 90 }).withMessage('Choose a point on the map.').toFloat(),
+  body(`${field}.lng`).optional()
+    .isFloat({ min: -180, max: 180 }).withMessage('Choose a point on the map.').toFloat(),
+  body(field).optional()
+    .custom((value) => value !== null && typeof value === 'object' && value.lat != null && value.lng != null)
+    .withMessage('Choose a point on the map.'),
+];

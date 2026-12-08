@@ -1,3 +1,6 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 // Central place that reads environment variables.
 // Values come from server/.env, loaded by `node --env-file=.env` (see package.json).
 // No other file should read process.env directly (the seed scripts are the exception).
@@ -11,6 +14,10 @@ const toNumber = (value, fallback) => {
 };
 
 const read = (name, fallback = '') => process.env[name] ?? fallback;
+
+// Folders in .env are relative to the server folder.
+const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const serverPath = (folder) => path.resolve(SERVER_ROOT, folder);
 
 export const env = {
   get nodeEnv() { return read('NODE_ENV', 'development'); },
@@ -37,6 +44,10 @@ export const env = {
 
   get aiServiceUrl() { return read('AI_SERVICE_URL', 'http://127.0.0.1:8000'); },
   get aiServiceApiKey() { return read('AI_SERVICE_API_KEY'); },
+  // SDD 4.4: a public folder for photos and a private one for CNIC images (SEC-5).
+  get uploadPublicDir() { return serverPath(read('UPLOAD_PUBLIC_DIR', 'storage/uploads/public')); },
+  get uploadPrivateDir() { return serverPath(read('UPLOAD_PRIVATE_DIR', 'storage/uploads/private')); },
+
   get aiTimeoutMs() { return toNumber(process.env.AI_TIMEOUT_MS, 3000); },
 };
 

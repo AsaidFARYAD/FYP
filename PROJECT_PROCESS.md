@@ -10,7 +10,8 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Project setup (client / server / ai-service) | Done |
 | Increment 1 backend (models, auth, categories, seeds) | Done: 67 server tests passing; Postman: 39/39 assertions pass (admin folder waits for seeded admin) |
 | Frontend UI build | **Phase 1 (inspection) done.** **Phase 2 (design system + home page) built in code** from Figma direction B |
-| Increments 2–6 backend | Not started |
+| Increment 2 backend | Done: profile, photos, CNIC upload, account and provider search APIs (88 server tests). Front-end pages next |
+| Increments 3–6 backend | Not started |
 | Git | Initialised 2026-12-07, branch `main`. Remote `origin` = github.com/AsaidFARYAD/FYP (public, not pushed yet) |
 
 ---
@@ -104,3 +105,50 @@ Built from the approved direction B after the Figma plan limit was reached (D-25
 **Verified:** client tests 24 passing (adds "every navigation link goes to a built or planned page"); build succeeds; browser check as a shop owner: login lands on `/shop`, reload keeps the session, `/provider` shows "not available", log out clears the token. The test account was deleted.
 
 **Flaky server test found and fixed:** while re-checking the test count, the lockout test (UC-02) failed in 1 of 5 full runs. Cause: `node --test` runs test files at the same time, and when `categories.test.js` finished, its cleanup deleted every test user, including the one `auth.test.js` was still using. Fix: `npm test` and `npm run test:integration` now run the files one at a time (`--test-concurrency=1`). After the fix, 6 full runs in a row passed 67/67 against a local `community_hub_test` database (53 tests run when no test database is set).
+
+---
+
+## Increment 2: Search and discovery
+
+### Decisions taken before building (2026-12-08)
+- **O-5 answered (D-29):** the provider profile is created on the provider's first save, not at registration. A provider appears in search only after choosing a service location.
+- **Location (D-30):** set by a pin on the map or the browser's "Use my location". No geocoding service.
+- **Extra endpoints (D-31)** and **best-match order (D-32)** recorded in the decisions log.
+
+### Backend part 1 (2026-12-08): provider profile, own account, provider search
+| Endpoint | Requirement | What it does |
+|---|---|---|
+| `GET /api/providers/me` | FR-1.7 | Provider's own profile; `null` before the first save |
+| `PUT /api/providers/me` | FR-1.7 | Creates or replaces the profile: 1–5 active service categories, up to 10 skills, experience, bio, hours, service point, radius 1–25 km (default 10, BR-8), visit charge. Verification, ratings and job counts cannot be set |
+| `GET /api/providers/:id` | FR-2.5 | Public profile. No CNIC paths, email, phone or verification note. Hidden if the account is not active |
+| `GET /api/search/providers` | FR-2.1–2.4, BR-8 | Keyword (skills, bio, service names and keywords), category, searcher's point and radius; filters rating, verified, availability, max price; sort best, rating, distance; 20 per page |
+| `PATCH /api/users/me` | FR-1.9 | Edit name, phone (unique), area, home location |
+| `PATCH /api/users/me/password` | FR-1.9 | Needs the current password; other sessions end; returns a new token |
+| `PATCH /api/users/me/deactivate` | FR-1.9 | Needs the password; logs out, blocks login, removes the provider from search |
+
+**Search rule (FR-2.3, BR-8):** a provider is shown only if the account is active, a service location is set, the provider is inside the search radius, and the provider's own radius reaches the searcher. Search uses MongoDB `$geoNear` on the 2dsphere index. Result cards list their fields one by one, because an aggregation ignores `select: false`.
+
+**Verified:** new file `server/tests/integration/providers-search.test.js` (15 tests): role guards, field errors, protected fields, public profile with no private data, radius rule, keyword and filters, distance sort, phone conflict, password change ending old sessions, deactivation. Full server suite: 82/82 pass against a local `community_hub_test` database, twice; 53/53 without it. Client tests 24/24. The test database is empty afterwards.
+
+**Not done yet in Increment 2:**
+- FR-2.2 (AI keyword mapping) belongs to Increment 4; FR-2.6 (suggestions when nothing is found) is a "could".
+- Front end: search page with map (FR-2.5), provider profile page, "My profile" for providers, account page.
+- Postman collection for these endpoints.
+
+### Backend part 2 (2026-12-08): photos and CNIC upload
+New dependency **multer 2.5.0** (MIT, approved by the team; `npm audit`: 0 vulnerabilities). Decision D-33.
+
+| Endpoint | Requirement | What it does |
+|---|---|---|
+| `POST /api/providers/me/photo` | FR-1.7 | Sets or replaces the profile photo; the old file is deleted |
+| `POST /api/providers/me/work-photos` | FR-1.7 | Adds work photos, at most 6 in total |
+| `DELETE /api/providers/me/work-photos/:fileName` | FR-1.7 | Removes one work photo and its file |
+| `POST /api/providers/me/verification` | FR-1.8, Fig. 4.14, 4.16 | CNIC front and back to the private folder; profile becomes Pending (202). Allowed from Unverified or Rejected; refused (409) when Pending or Verified |
+
+- Every upload needs a saved profile first (D-29).
+- Checks (SEC-3): only JPG, PNG or WebP, recognised by the file's first bytes (a renamed HTML file is refused), at most 2 MB each. Files get random names.
+- Public photos are served at `/uploads/...`. CNIC images are in `storage/uploads/private`, which has no address at all (SEC-5).
+
+**Verified:** new file `server/tests/integration/providers-uploads.test.js` (6 tests): role and profile checks, photo saved, served and replaced, fake and oversized files refused, the 6-photo limit, removal, CNIC stored privately and unreachable (also with `../`), Pending, refused while Pending or Verified, resubmission after Rejected deletes the old images. Tests write to a temporary folder that is removed afterwards. Full server suite 88/88 (twice) with the test database, 53/53 without. The real server starts, `/api/health` reports the database connected, and search answers.
+
+**Next:** the Increment 2 pages (search with map, provider profile, "My profile" with photos and CNIC upload, account page), the Vite proxy for `/uploads`, and Postman tests for the new endpoints.

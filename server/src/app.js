@@ -3,6 +3,7 @@
 //   -> (per route) JWT authentication -> role guard -> input validation -> handler
 //   -> not found -> error handler
 import express from 'express';
+import { env } from './config/env.js';
 import { databaseState } from './database/connect.js';
 import { securityHeaders, corsPolicy } from './middleware/securityHeaders.js';
 import { createApiLimiter, createAuthLimiter } from './middleware/rateLimiter.js';
@@ -13,6 +14,8 @@ import {
   createCategoriesRouter,
   createAdminCategoriesRouter,
 } from './modules/categories/categories.routes.js';
+import { createProvidersRouter } from './modules/providers/providers.routes.js';
+import { createSearchRouter } from './modules/search/search.routes.js';
 
 export function createApp() {
   const app = express();
@@ -29,9 +32,14 @@ export function createApp() {
     res.json({ status: 'ok', service: 'api', database: databaseState() });
   });
 
+  // Public photos only (SDD 4.4). CNIC images are in a different folder that is never served (SEC-5).
+  app.use('/uploads', express.static(env.uploadPublicDir, { index: false, dotfiles: 'deny', fallthrough: false }));
+
   app.use('/api/auth', createAuthRouter({ authLimiter: createAuthLimiter() }));
   app.use('/api/users', createUsersRouter());
   app.use('/api/categories', createCategoriesRouter());
+  app.use('/api/providers', createProvidersRouter());
+  app.use('/api/search', createSearchRouter());
   app.use('/api/admin/categories', createAdminCategoriesRouter());
 
   app.use(notFound);

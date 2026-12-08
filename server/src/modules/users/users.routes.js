@@ -1,22 +1,20 @@
-// /api/users/me (SDD Table 4.2). Increment 1 provides GET, so the React app can
-// restore the logged-in user. PATCH (edit, change password, deactivate; FR-1.9)
-// comes with profile management in Increment 2.
+// /api/users/me (SDD Table 4.2, FR-1.9). Any logged-in member, always their own account.
+//   GET   /me             view
+//   PATCH /me             edit name, phone, area, home location
+//   PATCH /me/password    change password (needs the current one)
+//   PATCH /me/deactivate  deactivate (needs the password)
 import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
-import { User } from '../../models/index.js';
-import { ApiError } from '../../utils/ApiError.js';
-import { toPublicUser } from '../../utils/publicUser.js';
+import { validate } from '../../middleware/validate.js';
+import { updateMeRules, changePasswordRules, deactivateRules } from '../../validators/user.validators.js';
+import * as users from './users.controller.js';
 
 export function createUsersRouter() {
   const router = Router();
-
-  // Any logged-in member, always their own account: ownership comes from the token,
-  // never from an id in the URL.
-  router.get('/me', authenticate, async (req, res) => {
-    const user = await User.findById(req.user.id);
-    if (!user) throw ApiError.notFound('Account not found.');
-    res.json({ user: toPublicUser(user) });
-  });
-
+  router.use(authenticate);
+  router.get('/me', users.getMe);
+  router.patch('/me', validate(updateMeRules), users.updateMe);
+  router.patch('/me/password', validate(changePasswordRules), users.changePassword);
+  router.patch('/me/deactivate', validate(deactivateRules), users.deactivate);
   return router;
 }

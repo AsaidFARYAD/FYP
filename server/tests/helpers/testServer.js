@@ -10,7 +10,8 @@ export async function startTestServer() {
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
   // Small helper: api('POST', '/api/auth/login', { body, token })
-  async function api(method, path, { body, token, headers = {} } = {}) {
+  // For file uploads pass `form` (a FormData) instead of `body`.
+  async function api(method, path, { body, form, token, headers = {} } = {}) {
     const res = await fetch(baseUrl + path, {
       method,
       headers: {
@@ -18,7 +19,7 @@ export async function startTestServer() {
         ...(token && { Authorization: `Bearer ${token}` }),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
     const text = await res.text();
     let json;
