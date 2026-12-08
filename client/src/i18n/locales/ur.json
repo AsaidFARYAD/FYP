@@ -41,15 +41,12 @@
   },
   "search": {
     "label": "خدمت تلاش کریں",
-    "what": "آپ کو کیا چاہیے؟",
-    "whatPlaceholder": "مثلاً اے سی ٹھنڈا نہیں کر رہا",
-    "where": "کہاں؟",
-    "wherePlaceholder": "آپ کا علاقہ",
-    "when": "کب؟",
-    "today": "آج",
-    "tomorrow": "کل",
-    "thisWeek": "اس ہفتے",
-    "flexible": "کوئی بھی وقت",
+    "keyword": "آپ کو کیا چاہیے؟",
+    "keywordPlaceholder": "مثلاً اے سی ٹھنڈا نہیں کر رہا",
+    "category": "زمرہ",
+    "anyCategory": "کوئی بھی زمرہ",
+    "area": "علاقہ",
+    "areaPlaceholder": "آپ کا علاقہ",
     "submit": "تلاش کریں"
   },
   "trust": {

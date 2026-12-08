@@ -41,15 +41,12 @@
   },
   "search": {
     "label": "सेवा खोजें",
-    "what": "आपको क्या चाहिए?",
-    "whatPlaceholder": "जैसे, एसी ठंडा नहीं कर रहा",
-    "where": "कहाँ?",
-    "wherePlaceholder": "आपका इलाका",
-    "when": "कब?",
-    "today": "आज",
-    "tomorrow": "कल",
-    "thisWeek": "इस हफ़्ते",
-    "flexible": "कोई भी समय",
+    "keyword": "आपको क्या चाहिए?",
+    "keywordPlaceholder": "जैसे, एसी ठंडा नहीं कर रहा",
+    "category": "श्रेणी",
+    "anyCategory": "कोई भी श्रेणी",
+    "area": "इलाका",
+    "areaPlaceholder": "आपका इलाका",
     "submit": "खोजें"
   },
   "trust": {

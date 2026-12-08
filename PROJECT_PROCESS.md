@@ -59,14 +59,16 @@ Built from the approved direction B after the Figma plan limit was reached (D-25
 - i18n (`src/i18n/index.js`): EN/UR/HI, remembered in localStorage; `<html lang dir>` follow the language, so Urdu turns the page right-to-left.
 - UI components (`components/ui`): Icon, Button (40/48 px, UI-2), TextField (required *, message under the field, UI-4), Badge, Rating, LanguageSwitcher.
 - Layout: common NavBar with role-based links (UI-1, `routes/navigation.js`), mobile menu, Footer.
-- Home page: photo hero with search (what/where/when), trust row, categories **from the real `GET /api/categories?type=service`** with loading and error states, recommended providers (**clearly labelled sample data** until Increment 2; UI-3 fields; no phone, SEC-6), join band.
+- Home page: photo hero with search (keyword, category, area — FR-2.1), trust row, categories **from the real `GET /api/categories?type=service`** with loading and error states, recommended providers (**clearly labelled sample data** until Increment 2; UI-3 fields; no phone, SEC-6), join band.
 - `utils/format.js`: Rs. prices and DD/MM/YYYY dates (UI-5), distance, category name by language (D-15).
 - Routes: home, "Coming soon (Increment N)" for planned pages, 404.
 - Photos copied into `client/src/assets/photos` with `CREDITS.md` (Unsplash License).
 
 **Verified**
-- `npm test` (client): 12 passing (locale key parity, formats, navigation per role).
+- `npm test` (client): 15 passing (locale key parity, formats, navigation per role, search query).
 - `npm run build`: succeeds (JS 409 kB, 133 kB gzip; CSS 27 kB).
 - Checked in the browser at 1440 px, 1024 px and 375 px: English, Urdu (RTL, Nastaliq headings, numbers stay LTR, no horizontal scroll) and Hindi. Categories loaded from the running server.
 
 **Not done yet**: login/register pages, AuthContext (the navbar shows guest links for everyone), and every page after the home page. The JS bundle (133 kB gzip) has not been measured against PER-3 on a real phone.
+
+**Fix (2026-12-08): home search follows FR-2.1.** The first version had a "When?" field, but date and time belong to job posting (FR-3.1), not provider search. The search bar now has keyword (English or Roman Urdu, FR-2.2), category (loaded from `/api/categories`, shared with the category grid so it is fetched once) and area. `utils/searchQuery.js` builds `/search?q=&category=&area=`, leaving out empty fields. Checked in the browser: desktop, and Urdu on mobile with Urdu category names; one categories request per page.

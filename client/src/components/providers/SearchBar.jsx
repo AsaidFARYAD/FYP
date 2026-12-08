@@ -1,8 +1,12 @@
-// Home search: what (free text that the AI classifier reads, FR-4.1), where, and when.
-// Search results come in Increment 2; for now the form opens /search with the query.
+// Home search, following FR-2.1: keyword, category and area. The keyword can be English
+// or Roman Urdu; the AI service maps it to a category (FR-2.2). Results come in
+// Increment 2; for now the form opens /search with the query.
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useServiceCategories } from '../../hooks/useServiceCategories.js';
+import { categoryName } from '../../utils/format.js';
+import { buildSearchQuery } from '../../utils/searchQuery.js';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 
@@ -19,18 +23,19 @@ function Field({ icon, label, children }) {
 }
 
 const inputClass = 'w-full bg-transparent text-base text-ink placeholder:text-stone focus:outline-none';
+const Divider = () => <span className="mx-3 h-px bg-line lg:mx-0 lg:h-10 lg:w-px" aria-hidden="true" />;
 
 export default function SearchBar() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const [what, setWhat] = useState('');
-  const [where, setWhere] = useState('');
-  const [when, setWhen] = useState('flexible');
+  const { categories } = useServiceCategories();
+  const [keyword, setKeyword] = useState('');
+  const [category, setCategory] = useState('');
+  const [area, setArea] = useState('');
 
   const onSubmit = (e) => {
     e.preventDefault();
-    const params = new URLSearchParams({ q: what.trim(), area: where.trim(), when });
-    navigate(`/search?${params}`);
+    navigate(`/search${buildSearchQuery({ keyword, category, area })}`);
   };
 
   return (
@@ -40,18 +45,19 @@ export default function SearchBar() {
       onSubmit={onSubmit}
       className="flex w-full flex-col gap-1 rounded-lg bg-card p-2 shadow-[0_16px_40px_rgb(6_23_15/0.18)] lg:flex-row lg:items-center lg:gap-0 lg:p-2.5"
     >
-      <Field icon="search" label={t('search.what')}>
-        <input className={inputClass} value={what} onChange={(e) => setWhat(e.target.value)} placeholder={t('search.whatPlaceholder')} />
+      <Field icon="search" label={t('search.keyword')}>
+        <input className={inputClass} value={keyword} onChange={(e) => setKeyword(e.target.value)} placeholder={t('search.keywordPlaceholder')} />
       </Field>
-      <span className="mx-3 h-px bg-line lg:mx-0 lg:h-10 lg:w-px" aria-hidden="true" />
-      <Field icon="pin" label={t('search.where')}>
-        <input className={inputClass} value={where} onChange={(e) => setWhere(e.target.value)} placeholder={t('search.wherePlaceholder')} />
-      </Field>
-      <span className="mx-3 h-px bg-line lg:mx-0 lg:h-10 lg:w-px" aria-hidden="true" />
-      <Field icon="calendar" label={t('search.when')}>
-        <select className={`${inputClass} cursor-pointer`} value={when} onChange={(e) => setWhen(e.target.value)}>
-          {['today', 'tomorrow', 'thisWeek', 'flexible'].map((k) => <option key={k} value={k}>{t(`search.${k}`)}</option>)}
+      <Divider />
+      <Field icon="grid" label={t('search.category')}>
+        <select className={`${inputClass} cursor-pointer`} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">{t('search.anyCategory')}</option>
+          {categories.map((c) => <option key={c._id} value={c._id}>{categoryName(c, i18n.language)}</option>)}
         </select>
+      </Field>
+      <Divider />
+      <Field icon="pin" label={t('search.area')}>
+        <input className={inputClass} value={area} onChange={(e) => setArea(e.target.value)} placeholder={t('search.areaPlaceholder')} />
       </Field>
       <Button type="submit" size="lg" icon="search" className="mt-1 !min-h-14 lg:mt-0 lg:ms-2">{t('search.submit')}</Button>
     </form>

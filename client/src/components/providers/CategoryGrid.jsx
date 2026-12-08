@@ -1,10 +1,10 @@
 // Service categories from GET /api/categories (FR-9.4). The first categories with a
 // photo get large photo tiles; the rest are listed as chips, so all 15 are reachable.
-import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { fetchServiceCategories } from '../../api/categories.js';
+import { useServiceCategories } from '../../hooks/useServiceCategories.js';
 import { categoryName } from '../../utils/format.js';
+import { buildSearchQuery } from '../../utils/searchQuery.js';
 import Button from '../ui/Button.jsx';
 import ac from '../../assets/photos/ac.jpg';
 import electrician from '../../assets/photos/electrician2.jpg';
@@ -26,20 +26,11 @@ const PHOTOS = {
 };
 const TILE_COUNT = 6;
 
-const searchLink = (c) => `/search?${new URLSearchParams({ category: c._id })}`;
+const searchLink = (c) => `/search${buildSearchQuery({ category: c._id })}`;
 
 export default function CategoryGrid() {
   const { t, i18n } = useTranslation();
-  const [state, setState] = useState({ status: 'loading', categories: [] });
-
-  const load = useCallback(() => {
-    setState({ status: 'loading', categories: [] });
-    fetchServiceCategories()
-      .then((categories) => setState({ status: 'ready', categories }))
-      .catch(() => setState({ status: 'error', categories: [] }));
-  }, []);
-
-  useEffect(load, [load]);
+  const state = useServiceCategories();
 
   if (state.status === 'loading') {
     return (
@@ -53,7 +44,7 @@ export default function CategoryGrid() {
     return (
       <div role="alert" className="flex flex-wrap items-center gap-4 rounded-lg border border-line bg-card p-5">
         <p className="text-base text-ink">{t('categories.error')}</p>
-        <Button variant="secondary" onClick={load}>{t('categories.retry')}</Button>
+        <Button variant="secondary" onClick={state.retry}>{t('categories.retry')}</Button>
       </div>
     );
   }

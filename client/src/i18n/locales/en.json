@@ -41,15 +41,12 @@
   },
   "search": {
     "label": "Search for a service",
-    "what": "What do you need?",
-    "whatPlaceholder": "e.g. AC not cooling",
-    "where": "Where?",
-    "wherePlaceholder": "Your area",
-    "when": "When?",
-    "today": "Today",
-    "tomorrow": "Tomorrow",
-    "thisWeek": "This week",
-    "flexible": "I'm flexible",
+    "keyword": "What do you need?",
+    "keywordPlaceholder": "e.g. AC not cooling, bijli ka kaam",
+    "category": "Category",
+    "anyCategory": "Any category",
+    "area": "Area",
+    "areaPlaceholder": "Your area",
     "submit": "Search"
   },
   "trust": {
