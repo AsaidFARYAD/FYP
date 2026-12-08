@@ -1,0 +1,67 @@
+// DEVELOPMENT ONLY (D-49): prepares the accounts the Increment 3 Postman collection
+// needs, because Postman cannot click an email link or act as the administrator:
+//   - a customer with a verified email (FR-1.3: posting jobs needs one)
+//   - two verified providers with a profile in Vehari (BR-1: only verified providers send offers)
+// The accounts use fixed test emails (postman3.*@example.com). Running the script again
+// first removes the old ones with their jobs, offers, notifications and job photos.
+// It refuses to run when NODE_ENV is "production".
+//
+//   npm run dev:postman-accounts            create (or re-create) the accounts
+//   npm run dev:postman-accounts -- remove  only remove them
+import bcrypt from 'bcrypt';
+import { withDatabase } from './lib/withDatabase.js';
+import { User, ProviderProfile, Category, JobRequest, Offer, Notification } from '../src/models/index.js';
+import { deleteImage } from '../src/utils/fileStorage.js';
+import { CATEGORY_TYPE, ROLES, VERIFICATION_STATUS } from '../src/constants/enums.js';
+
+if (process.env.NODE_ENV === 'production') {
+  console.error('dev:postman-accounts is for development only.');
+  process.exit(1);
+}
+
+const PASSWORD = 'Postman123'; // the same as the collection's {{password}} variable
+const ACCOUNTS = [
+  { key: 'customer', name: 'Postman Customer', email: 'postman3.customer@example.com', phone: '03990000301', role: ROLES.USER },
+  { key: 'providerA', name: 'Postman Provider A', email: 'postman3.provider.a@example.com', phone: '03990000302', role: ROLES.PROVIDER, lat: 30.045 },
+  { key: 'providerB', name: 'Postman Provider B', email: 'postman3.provider.b@example.com', phone: '03990000303', role: ROLES.PROVIDER, lat: 30.072 },
+];
+const VEHARI_LNG = 72.35;
+
+async function removeAccounts() {
+  const users = await User.find({ email: { $in: ACCOUNTS.map((a) => a.email) } }).select('_id').lean();
+  const ids = users.map((u) => u._id);
+  const jobs = await JobRequest.find({ customerId: { $in: ids } }).select('photos').lean();
+  for (const job of jobs) for (const photo of job.photos ?? []) await deleteImage(photo);
+  await Offer.deleteMany({ $or: [{ jobId: { $in: jobs.map((j) => j._id) } }, { providerId: { $in: ids } }] });
+  await JobRequest.deleteMany({ _id: { $in: jobs.map((j) => j._id) } });
+  await Notification.deleteMany({ userId: { $in: ids } });
+  await ProviderProfile.deleteMany({ userId: { $in: ids } });
+  await User.deleteMany({ _id: { $in: ids } });
+  console.log(`Removed ${ids.length} Postman accounts, ${jobs.length} jobs and their offers and notifications.`);
+}
+
+await withDatabase(async () => {
+  await removeAccounts();
+  if (process.argv[2] === 'remove') return;
+
+  const category = await Category.findOne({ isActive: true, type: CATEGORY_TYPE.SERVICE }).sort({ name: 1 }).lean();
+  if (!category) throw new Error('No active service category. Run npm run seed:categories first.');
+  const passwordHash = await bcrypt.hash(PASSWORD, 10);
+
+  for (const a of ACCOUNTS) {
+    const user = await User.create({
+      name: a.name, email: a.email, phone: a.phone, role: a.role, area: 'Block C, Vehari', passwordHash, emailVerified: true,
+    });
+    if (a.role === ROLES.PROVIDER) {
+      await ProviderProfile.create({
+        userId: user._id,
+        categoryIds: [category._id],
+        skills: ['postman test'],
+        serviceLocation: { type: 'Point', coordinates: [VEHARI_LNG, a.lat] },
+        serviceRadiusKm: 10,
+        verification: { status: VERIFICATION_STATUS.VERIFIED, reviewedAt: new Date() },
+      });
+    }
+  }
+  console.log(`Created the Postman customer and two verified providers (service: ${category.name}). Password: ${PASSWORD}`);
+});

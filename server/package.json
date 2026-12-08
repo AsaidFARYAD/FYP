@@ -19,6 +19,7 @@
     "seed:settings": "node --env-file=.env scripts/seedSettings.js",
     "seed:categories": "node --env-file=.env scripts/seedCategories.js",
     "dev:verify-provider": "node --env-file=.env scripts/devVerifyProvider.js",
+    "dev:postman-accounts": "node --env-file=.env scripts/devPostmanAccounts.js",
     "db:sync": "node --env-file=.env scripts/syncIndexes.js"
   },
   "dependencies": {

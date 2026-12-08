@@ -11,16 +11,17 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Design (direction B "Trusted Local") | Done: chosen in Figma, built in code after the Figma plan limit (D-24 to D-26) |
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
-| Increment 3: Jobs and offers | Backend and pages built, tested and checked in the browser. Next: Postman |
+| **Increment 3: Jobs and offers** | **Done.** Backend (jobs, offers, hiring, direct requests, status, cancellation, notifications, scheduler), pages, browser check, Postman 113/113. Open: two accepts at the very same moment are not tested; recommended providers for a direct request come with Increment 4 (D-46) |
 | Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
 | Increments 5–6 | Not started |
 | Tests (2026-12-08) | Server 115/115 with the test database (57 without it); client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 browser check and fixes (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 Postman tests (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-08 | Increment 3 browser check: fixes for notifications, prices, history layout |
+| latest | 2026-12-08 | Increment 3 Postman tests (collection, accounts script, report, D-49) |
+| `291a5f0` | 2026-12-08 | Increment 3 browser check: fixes for notifications, prices, history layout |
 | `3f419ce` | 2026-12-08 | Increment 3 pages: post job, my jobs, job page, provider dashboard and work, notifications |
 | `2b08484` | 2026-12-08 | Increment 3 backend: jobs, offers, hiring, direct requests, status, notifications, scheduler |
 | `03d4304` | 2026-12-08 | Increment 3 decisions D-37 to D-46 |
@@ -315,3 +316,14 @@ After the fixes:
 - The fixes were seen working in the browser.
 
 **Not reproduced:** once, a page reload showed the login page. It happened while the API restarted after a code change. Later reloads kept the session.
+
+### Increment 3: Postman API tests (2026-12-08)
+Collection `docs/postman/increment-3.postman_collection.json` (64 requests in 8 folders). It covers posting a job (with a photo), the matching list, what a provider sees before and after hiring, offers and editing them, hiring, the status changes up to confirmation, direct requests (decline, make public, accept), cancellation and notifications.
+
+Postman cannot open a verification email or act as the administrator, so a development-only script prepares the accounts first (D-49): `npm run dev:postman-accounts` in `server/` makes a customer with a verified email and two verified providers; `npm run dev:postman-accounts -- remove` deletes them and everything the run made. Like `dev:verify-provider` (D-38) it refuses to run in production.
+
+**Result:** run with Newman 6 against the local API: 64 requests, 113 assertions, 0 failed (6.3 s). The accounts were made again and the collection passed a second time. Afterwards everything was removed (0 users, profiles, jobs, offers, notifications; no job photos) and the server was stopped. Report: `docs/test-reports/increment-3-postman.md`.
+
+**Not tested:** two accepts sent at the very same moment. The scheduler rules (expiry, auto-confirm, direct time-out) are covered by the server tests, because Postman cannot wait hours or days.
+
+With this, **Increment 3 is complete**: backend, pages, server tests, browser check and Postman. **Next:** Increment 4 (AI engine), which needs answers to O-10, O-11 and O-12 first.
