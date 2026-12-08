@@ -168,6 +168,14 @@ describe('Increment 2 APIs with database', { skip: dbSkipReason }, () => {
       assert.equal(res.body.providers[0].distanceKm, null);
     });
 
+    test('without a point, a typed area matches the provider area name (D-34)', async () => {
+      await User.updateOne({ _id: near.id }, { $set: { area: 'Karkhana Bazaar, Vehari' } });
+      const res = await search({ area: 'karkhana', categoryId: String(wiring._id) });
+      assert.deepEqual(ids(res), [near.profileId]);
+      const withPoint = await search({ area: 'karkhana', categoryId: String(wiring._id), ...north(5.5) });
+      assert.ok(ids(withPoint).includes(farSmallRadius.profileId), 'the point wins over the area text');
+    });
+
     test('keywords match skills and service keywords; special characters are safe', async () => {
       assert.ok(ids(await search({ q: 'ceiling', ...BASE })).includes(near.profileId));
       const byCategoryKeyword = await search({ q: 'BIJLI', ...BASE });

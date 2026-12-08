@@ -1,5 +1,6 @@
 // All routes. Pages that are not built yet (PLANNED_PAGES in navigation.js) show
 // "Coming soon". Pages that only some roles may use are wrapped in RequireRole (FR-1.5).
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import AppLayout from '../components/layout/AppLayout.jsx';
 import HomePage from '../pages/public/HomePage.jsx';
@@ -10,10 +11,17 @@ import RegisterPage from '../pages/auth/RegisterPage.jsx';
 import VerifyEmailPage from '../pages/auth/VerifyEmailPage.jsx';
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage.jsx';
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage.jsx';
+// Pages with the map are loaded only when opened, so the home page does not have to
+// download the map library (Leaflet) first.
+const SearchPage = lazy(() => import('../pages/public/SearchPage.jsx'));
+const ProviderPage = lazy(() => import('../pages/public/ProviderPage.jsx'));
+const AccountPage = lazy(() => import('../pages/account/AccountPage.jsx'));
+const ProviderProfilePage = lazy(() => import('../pages/provider/ProviderProfilePage.jsx'));
+const VerificationPage = lazy(() => import('../pages/provider/VerificationPage.jsx'));
 import RequireRole from './RequireRole.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { homeForRole } from '../utils/validation.js';
-import { PLANNED_PAGES } from './navigation.js';
+import { PLANNED_PAGES, SIGNED_IN } from './navigation.js';
 
 // Login and sign-up make no sense when already signed in.
 function GuestOnly({ children }) {
@@ -31,6 +39,13 @@ export default function AppRoutes() {
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
+        {/* Increment 2: search and discovery (FR-1.7 to FR-1.9, FR-2.1 to FR-2.5) */}
+        <Route path="search" element={<SearchPage />} />
+        <Route path="map" element={<SearchPage initialView="map" />} />
+        <Route path="providers/:id" element={<ProviderPage />} />
+        <Route path="account" element={<RequireRole roles={SIGNED_IN}><AccountPage /></RequireRole>} />
+        <Route path="provider/profile" element={<RequireRole roles={['provider']}><ProviderProfilePage /></RequireRole>} />
+        <Route path="provider/verification" element={<RequireRole roles={['provider']}><VerificationPage /></RequireRole>} />
         {PLANNED_PAGES.map(({ path, increment, roles }) => {
           let page = <ComingSoonPage increment={increment} />;
           if (roles) page = <RequireRole roles={roles}>{page}</RequireRole>;

@@ -10,6 +10,7 @@ export default defineConfig({
     // only ever talks to one origin. The React app never calls the AI service.
     proxy: {
       '/api': 'http://localhost:5000',
+      '/uploads': 'http://localhost:5000', // public photos (SDD 4.4); CNIC images are never served
     },
   },
 });

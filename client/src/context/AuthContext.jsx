@@ -1,6 +1,6 @@
 // AuthContext (SDD 4.4): remembers who is signed in, so every page knows the role.
 //
-//   const { user, role, isSignedIn, checking, login, logout, refreshUser } = useAuth();
+//   const { user, role, isSignedIn, checking, login, logout, refreshUser, updateUser } = useAuth();
 //
 // The token itself is stored by api/client.js. When the app opens with a saved token,
 // we ask the server who it belongs to (GET /api/users/me). If the token is no longer
@@ -39,6 +39,13 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // After the account page saves: keep the new details, and the new token if the
+  // password was changed (the server ends the old sessions, D-31).
+  function updateUser(newUser, newToken) {
+    if (newToken) saveToken(newToken);
+    setUser(newUser);
+  }
+
   // Runs once, when the app opens.
   useEffect(() => {
     whenSessionEnds(logout);
@@ -57,6 +64,7 @@ export function AuthProvider({ children }) {
     login,
     logout,
     refreshUser,
+    updateUser,
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

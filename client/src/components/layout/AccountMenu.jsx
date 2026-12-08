@@ -1,6 +1,6 @@
 // Signed-in member's menu: name, role, account page and log out.
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -8,7 +8,6 @@ import Icon from '../ui/Icon.jsx';
 export default function AccountMenu() {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -45,10 +44,12 @@ export default function AccountMenu() {
           <Link role="menuitem" to="/account" onClick={() => setOpen(false)} className="mt-1 flex min-h-10 items-center gap-2 rounded-sm px-3 text-[15px] font-semibold text-ink hover:bg-sunken">
             <Icon name="user" size={18} />{t('nav.account')}
           </Link>
+          {/* After logging out, the app reloads at the home page: nothing of the member
+              stays in memory, and a protected page cannot send us to /login instead. */}
           <button
             role="menuitem"
             type="button"
-            onClick={() => { logout(); setOpen(false); navigate('/'); }}
+            onClick={() => { logout(); window.location.replace('/'); }}
             className="flex min-h-10 w-full items-center gap-2 rounded-sm px-3 text-start text-[15px] font-semibold text-danger hover:bg-danger-tint"
           >
             <Icon name="logout" size={18} />{t('nav.logout')}

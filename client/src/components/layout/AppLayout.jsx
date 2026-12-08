@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -35,7 +35,12 @@ export default function AppLayout() {
     <div className="flex min-h-screen flex-col">
       <NavBar role={role} />
       {user && !user.emailVerified && <VerifyBanner email={user.email} />}
-      <main className="flex-1"><Outlet /></main>
+      <main className="flex-1">
+        {/* Shown for a moment while a page that loads on demand is downloaded. */}
+        <Suspense fallback={<p className="px-5 py-24 text-center text-stone">…</p>}>
+          <Outlet />
+        </Suspense>
+      </main>
       <Footer />
     </div>
   );

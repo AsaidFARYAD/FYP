@@ -1,6 +1,7 @@
-// Home search, following FR-2.1: keyword, category and area. The keyword can be English
-// or Roman Urdu; the AI service maps it to a category (FR-2.2). Results come in
-// Increment 2; for now the form opens /search with the query.
+// Home search, following FR-2.1: keyword, category and area. The form opens /search
+// with the query. The keyword can be English or Roman Urdu; mapping it to a category
+// with the AI service (FR-2.2) comes in Increment 4. The typed area is matched against
+// providers' area names unless a map point is chosen (D-34).
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';

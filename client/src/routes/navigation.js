@@ -48,16 +48,12 @@ export function linksForRole(role) {
 
 // Pages that are planned but not built yet. Each one shows "Coming soon (Increment N)".
 // roles: who may open it. null = anyone, including guests.
-const SIGNED_IN = ['user', 'provider', 'shop_owner', 'admin'];
+export const SIGNED_IN = ['user', 'provider', 'shop_owner', 'admin'];
 
 export const PLANNED_PAGES = Object.freeze([
   // Public pages
-  { path: '/search', increment: 2, roles: null },
-  { path: '/map', increment: 2, roles: null },
-  { path: '/providers/:id', increment: 2, roles: null },
   { path: '/shops', increment: 5, roles: null },
   // Any signed-in member
-  { path: '/account', increment: 2, roles: SIGNED_IN },
   { path: '/notifications', increment: 5, roles: SIGNED_IN },
   // User pages
   { path: '/jobs/new', increment: 3, roles: ['user'] },
@@ -67,8 +63,6 @@ export const PLANNED_PAGES = Object.freeze([
   // Provider pages
   { path: '/provider', increment: 3, roles: ['provider'] },
   { path: '/provider/requests', increment: 3, roles: ['provider'] },
-  { path: '/provider/profile', increment: 2, roles: ['provider'] },
-  { path: '/provider/verification', increment: 2, roles: ['provider'] },
   // Shop owner pages
   { path: '/shop', increment: 5, roles: ['shop_owner'] },
   { path: '/shop/catalogue', increment: 5, roles: ['shop_owner'] },

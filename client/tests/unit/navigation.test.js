@@ -31,13 +31,16 @@ test('planned role pages are limited to their roles; public pages are open', () 
   const byPath = Object.fromEntries(PLANNED_PAGES.map((p) => [p.path, p]));
   assert.deepEqual(byPath['/admin/verifications'].roles, ['admin']);
   assert.deepEqual(byPath['/provider'].roles, ['provider']);
-  assert.equal(byPath['/search'].roles, null);
-  assert.ok(!byPath['/account'].roles.includes('guest'));
-  assert.equal(byPath['/register'], undefined, '/register is built, not planned');
+  assert.equal(byPath['/shops'].roles, null);
+  assert.ok(!byPath['/notifications'].roles.includes('guest'));
+  for (const built of ['/register', '/search', '/account', '/provider/profile']) {
+    assert.equal(byPath[built], undefined, `${built} is built, not planned`);
+  }
 });
 
 test('every navigation link goes to a built or planned page', () => {
-  const built = ['/', '/register'];
+  // Built pages (AppRoutes.jsx). Increment 2 added search, map, account and the provider pages.
+  const built = ['/', '/register', '/search', '/map', '/account', '/provider/profile', '/provider/verification'];
   const planned = PLANNED_PAGES.map((p) => p.path);
   for (const links of Object.values(NAV_LINKS)) {
     for (const { to } of links) assert.ok([...built, ...planned].includes(to.split('?')[0]), to);

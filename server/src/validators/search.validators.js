@@ -13,6 +13,9 @@ export const searchProvidersRules = [
   query('lng').optional().isFloat({ min: -180, max: 180 }).withMessage('Invalid location.').toFloat(),
   query('lng').custom((lng, { req }) => (lng === undefined) === (req.query.lat === undefined))
     .withMessage('Send both latitude and longitude.'),
+  // Typed area name, used only when no map point is sent (D-34).
+  query('area').optional().isString().trim()
+    .isLength({ max: 60 }).withMessage('Area must be at most 60 characters.'),
   query('radiusKm').optional().isInt({ min: 1, max: 25 }).withMessage('Radius must be 1 to 25 km.').toInt(),
   // FR-2.4 filters
   query('minRating').optional().isFloat({ min: 0, max: 5 }).withMessage('Rating must be 0 to 5.').toFloat(),

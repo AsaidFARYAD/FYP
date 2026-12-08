@@ -10,7 +10,7 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Project setup (client / server / ai-service) | Done |
 | Increment 1 backend (models, auth, categories, seeds) | Done: 67 server tests passing; Postman: 39/39 assertions pass (admin folder waits for seeded admin) |
 | Frontend UI build | **Phase 1 (inspection) done.** **Phase 2 (design system + home page) built in code** from Figma direction B |
-| Increment 2 backend | Done: profile, photos, CNIC upload, account and provider search APIs (88 server tests). Front-end pages next |
+| Increment 2 | Backend done (89 server tests). Pages done and tested in the browser: search with map, provider profile, My profile with photos, verification, account. Postman for Increment 2 still to do |
 | Increments 3–6 backend | Not started |
 | Git | Initialised 2026-12-07, branch `main`. Remote `origin` = github.com/AsaidFARYAD/FYP (public, not pushed yet) |
 
@@ -152,3 +152,33 @@ New dependency **multer 2.5.0** (MIT, approved by the team; `npm audit`: 0 vulne
 **Verified:** new file `server/tests/integration/providers-uploads.test.js` (6 tests): role and profile checks, photo saved, served and replaced, fake and oversized files refused, the 6-photo limit, removal, CNIC stored privately and unreachable (also with `../`), Pending, refused while Pending or Verified, resubmission after Rejected deletes the old images. Tests write to a temporary folder that is removed afterwards. Full server suite 88/88 (twice) with the test database, 53/53 without. The real server starts, `/api/health` reports the database connected, and search answers.
 
 **Next:** the Increment 2 pages (search with map, provider profile, "My profile" with photos and CNIC upload, account page), the Vite proxy for `/uploads`, and Postman tests for the new endpoints.
+
+### Front end (2026-12-08): Increment 2 pages
+New dependency **Leaflet 1.9.4** (BSD-2-Clause; named in the SDD, SI-3). Decisions D-34 to D-36. Backend change: the search accepts a typed `area` when no map point is sent (D-34, 1 new test).
+
+| Page | Path | Who | Requirement |
+|---|---|---|---|
+| Search, list or map | `/search`, `/map` | anyone | FR-2.1–2.5: keyword, category, area, map point and radius, filters, sort, pages. All choices are kept in the address. Starts from the member's saved home location |
+| Provider profile | `/providers/:id` | anyone | FR-2.5: photo, services, skills, charge, experience, hours, work photos, service area map. No phone or email (SEC-6) |
+| My profile | `/provider/profile` | provider | FR-1.7: services (1–5), skills, experience, charge, hours, bio, service point and radius on the map, profile photo, up to 6 work photos |
+| Verification | `/provider/verification` | provider | FR-1.8: both CNIC sides, then "Waiting for the administrator"; after rejection the note is shown and new pictures can be sent |
+| My account | `/account` | any member | FR-1.9: name, phone, area, home location; change password; deactivate |
+
+Shared pieces: `components/map/MapView.jsx` (Leaflet, names added as text, never as HTML), `components/map/LocationPicker.jsx` ("Use my location" or click), `SelectField`, `TextAreaField`, `Section`, `utils/images.js` (same rules as the server). The provider card now takes a search result; the home page samples use the same shape and stay labelled as samples until Increment 4. All new text is in English, Urdu and Hindi.
+
+**Fixed while testing:** a server-refused file showed "try again" (now says which files are accepted); "1 providers found" (singular forms added); the profile page's lowercase "visit charge" label; on phones the filters pushed results far down (now behind a Filters button); logging out on a protected page landed on /login (D-36).
+
+**Verified in the browser** against the local API and database, with two throwaway provider accounts:
+- My profile: empty save shows the service error; services, skills, charge, hours, bio, map point with 10 km circle saved; profile photo and two work photos uploaded and shown through `/uploads`; one removed; an HTML file is refused in the browser, and a fake JPG is refused by the server with a clear message.
+- Verification: one side only shows "Add the back of your CNIC"; both sides give "Waiting for the administrator". The pictures are in the private folder; `/uploads/...` and `../` paths cannot reach them (404/403).
+- Search from the home page; desktop layout; choosing a point on the map shows distances; price filter with distance sort; map view with the point, circle and providers; profile page opened from a card, with no email or phone in the page.
+- Account: phone used by another account is refused; name and home location saved (menu initial updates); wrong current password refused; password changed and this device stays signed in.
+- Urdu: search page right-to-left, starts from the saved home location, distances stay left-to-right.
+- Deactivate: token cleared, login refused (403), provider gone from search; logging out now lands on the home page.
+- Console: only the expected 400/403/409 replies from the wrong inputs above.
+
+Afterwards the two accounts, their profiles and all uploaded files were deleted (0 users, 0 profiles, upload folders empty) and the servers were stopped.
+
+**Checks:** client tests 24/24; production build succeeds, main bundle 478 kB (map 150 kB loads only on map pages); server tests 89/89 with the test database, 53/53 without.
+
+**Still open in Increment 2:** Postman collection for the Increment 2 endpoints; FR-2.6 suggestions ("could"); FR-2.2 AI keywords (Increment 4).

@@ -3,6 +3,7 @@
 // Who is shown (FR-2.3): providers whose account is active and who have chosen a
 // service location. When the searcher gives a point, only providers whose own service
 // radius reaches that point, and who are inside the search radius, are shown (BR-8).
+// Without a point, a typed area name is matched against the provider's area (D-34).
 //
 // Keywords (FR-2.1) match a provider's skills, bio, or the names and keywords of the
 // services they offer. Mapping free text to a category with the AI service (FR-2.2)
@@ -83,6 +84,10 @@ export async function searchProviders(params) {
     { $unwind: '$user' },
     { $match: { 'user.status': ACCOUNT_STATUS.ACTIVE } }
   );
+  // Without a map point, a typed area name matches the provider's area (D-34).
+  if (!hasPoint && params.area) {
+    pipeline.push({ $match: { 'user.area': new RegExp(escapeRegex(params.area), 'i') } });
+  }
 
   // 3. Sort (FR-2.4). "Best match" uses the Bayesian rating, then distance, the same
   //    order the SDD uses when the AI ranker is not available (FR-6.7).
