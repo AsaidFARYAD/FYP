@@ -15,7 +15,7 @@ export const NAV_LINKS = Object.freeze({
     { key: 'search', to: '/search', increment: 2 },
     { key: 'map', to: '/map', increment: 2 },
     { key: 'shops', to: '/shops', increment: 5 },
-    { key: 'becomeProvider', to: '/register?role=provider', increment: 1 },
+    { key: 'becomeProvider', to: '/register?role=provider' },
   ],
   user: [
     { key: 'search', to: '/search', increment: 2 },
@@ -45,4 +45,30 @@ export const NAV_LINKS = Object.freeze({
 
 export function linksForRole(role) {
   return NAV_LINKS[role] ?? NAV_LINKS.guest;
+}
+
+// Pages reached from buttons rather than the navigation bar, not built yet.
+const OTHER_PLANNED = [
+  { path: '/providers/:id', increment: 2 },
+  { path: '/account', increment: 2, signedIn: true },
+  { path: '/notifications', increment: 5, signedIn: true },
+];
+
+// Every planned (not yet built) page with its increment and who may open it:
+// roles = null means anyone; otherwise the roles whose navigation lists the page.
+export function plannedPages() {
+  const pages = new Map();
+  for (const [role, links] of Object.entries(NAV_LINKS)) {
+    for (const { to, increment } of links) {
+      if (!increment) continue; // already built
+      const path = to.split('?')[0];
+      const page = pages.get(path) ?? { path, increment, roles: [] };
+      if (role === ROLES.GUEST) page.public = true;
+      else page.roles.push(role);
+      pages.set(path, page);
+    }
+  }
+  const signedInRoles = Object.values(ROLES).filter((r) => r !== ROLES.GUEST);
+  for (const p of OTHER_PLANNED) pages.set(p.path, { path: p.path, increment: p.increment, roles: p.signedIn ? signedInRoles : [], public: !p.signedIn });
+  return [...pages.values()].map(({ path, increment, roles, public: open }) => ({ path, increment, roles: open ? null : roles }));
 }

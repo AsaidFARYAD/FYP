@@ -72,3 +72,22 @@ Built from the approved direction B after the Figma plan limit was reached (D-25
 **Not done yet**: login/register pages, AuthContext (the navbar shows guest links for everyone), and every page after the home page. The JS bundle (133 kB gzip) has not been measured against PER-3 on a real phone.
 
 **Fix (2026-12-08): home search follows FR-2.1.** The first version had a "When?" field, but date and time belong to job posting (FR-3.1), not provider search. The search bar now has keyword (English or Roman Urdu, FR-2.2), category (loaded from `/api/categories`, shared with the category grid so it is fetched once) and area. `utils/searchQuery.js` builds `/search?q=&category=&area=`, leaving out empty fields. Checked in the browser: desktop, and Urdu on mobile with Urdu category names; one categories request per page.
+
+### Increment 1 front end: accounts (2026-12-08), complete
+**Built**
+- `context/AuthContext.jsx`: keeps the JWT and the member (SDD 4.4); checks the token with `GET /api/users/me` on load; signs out on any 401 (D-27).
+- `api/client.js` adds `Authorization: Bearer` to requests; `api/auth.js` wraps the Increment 1 endpoints.
+- Pages: `/register` (role choice User / Service provider / Shop owner, never admin, SEC-8), `/login` (email or phone, FR-1.4), `/verify-email`, `/forgot-password`, `/reset-password` (FR-1.3, FR-1.6).
+- `utils/validation.js` mirrors the server rules (FR-1.2) so mistakes show under each field (UI-4); server field errors (e.g. email or phone already used) show there too.
+- Role guard `routes/RequireRole.jsx` (FR-1.5 on the client): role pages are limited to their roles; guests go to log in and come back. Login and sign-up redirect when already signed in.
+- Navigation bar uses the real role; account menu with name, role and log out; banner asking unverified members to verify (FR-1.3, D-21) with "send a new link".
+- 502/503/504 show "cannot reach the server" instead of a generic error.
+
+**Verified**
+- `npm test` (client): 23 passing (adds validation, planned-page guards, and a check that every translation key used in the code exists).
+- `npm run build` succeeds.
+- End to end in the browser against the local API and database: sign-up as provider → verification email printed by the API → wrong password refused → correct login by phone opens `/provider` with provider links and the verify banner → reload keeps the session → `/admin/verifications` shows "not available" → verification link verifies and the banner disappears → reusing the link is refused → log out clears the token → forgot password and reset in Urdu on mobile (mismatch message, then success). The throwaway test account was deleted from the local database afterwards.
+
+**Why there is no map yet:** see D-28. The map (FR-2.5) belongs to Increment 2 search.
+
+**Not done**: account/profile page (FR-1.9, Increment 2); the bell's unread count (notifications, Increment 5).

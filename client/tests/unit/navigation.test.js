@@ -24,3 +24,14 @@ test('every link label exists in all three languages', () => {
     for (const links of Object.values(NAV_LINKS)) for (const l of links) assert.ok(nav[l.key], `${code}: nav.${l.key}`);
   }
 });
+
+import { plannedPages } from '../../src/routes/navigation.js';
+
+test('planned role pages are limited to their roles; public pages are open', () => {
+  const byPath = Object.fromEntries(plannedPages().map((p) => [p.path, p]));
+  assert.deepEqual(byPath['/admin/verifications'].roles, ['admin']);
+  assert.deepEqual(byPath['/provider'].roles, ['provider']);
+  assert.equal(byPath['/search'].roles, null);
+  assert.ok(!byPath['/account'].roles.includes('guest'));
+  assert.equal(byPath['/register'], undefined, '/register is built, not planned');
+});

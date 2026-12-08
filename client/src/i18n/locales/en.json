@@ -32,7 +32,8 @@
     "verifications": "Verifications",
     "reports": "Reports",
     "categories": "Categories",
-    "aiModel": "AI model"
+    "aiModel": "AI model",
+    "logout": "Log out"
   },
   "home": {
     "eyebrow": "Local services · Vehari",
@@ -101,5 +102,100 @@
   "notFound": {
     "title": "Page not found",
     "back": "Back to home"
+  },
+  "auth": {
+    "checking": "Checking your session…",
+    "working": "Please wait…",
+    "backToLogin": "Back to log in",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forbiddenTitle": "Not available for your account",
+    "forbiddenText": "This page belongs to a different type of account.",
+    "roles": {
+      "user": "User",
+      "userText": "I need services and want to hire.",
+      "provider": "Service provider",
+      "providerText": "I offer a skill and want job requests.",
+      "shop_owner": "Shop owner",
+      "shop_ownerText": "I want an online page for my shop.",
+      "admin": "Administrator"
+    },
+    "fields": {
+      "role": "I am joining as",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone number",
+      "password": "Password",
+      "passwordHint": "At least 8 characters, with letters and numbers.",
+      "area": "Area",
+      "identifier": "Email or phone number",
+      "identifierHint": "For example name@example.com or 03XXXXXXXXX",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password"
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in with your email or phone number.",
+      "submit": "Log in",
+      "forgot": "Forgot password?",
+      "noAccount": "New to Community Hub?"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Free for users, providers and shop owners.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "doneTitle": "Check your email",
+      "doneText": "We sent a verification link to {{email}}.",
+      "doneHint": "You can log in now. Verify your email before posting jobs, sending offers or publishing a shop. The link works for 24 hours."
+    },
+    "verify": {
+      "checking": "Verifying your email…",
+      "doneTitle": "Email verified",
+      "doneText": "Thank you. Your email is verified.",
+      "invalidTitle": "This link has expired or was already used",
+      "invalidText": "Enter your email and we will send a new verification link.",
+      "resend": "Send a new link",
+      "resent": "If that email has an unverified account, a new link is on its way.",
+      "banner": "Please verify your email to post jobs, send offers or publish a shop."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "subtitle": "Enter your email and we will send you a reset link.",
+      "submit": "Send reset link",
+      "sent": "If an account uses that email, a reset link is on its way. It works for 60 minutes."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Save new password",
+      "invalid": "This reset link is invalid or has expired.",
+      "newLink": "Ask for a new link",
+      "doneTitle": "Password changed",
+      "doneText": "Log in with your new password. You have been logged out on all other devices."
+    },
+    "errors": {
+      "roleRequired": "Choose how you are joining.",
+      "nameRequired": "Enter your name.",
+      "nameLength": "Name must be 3 to 60 characters.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email address.",
+      "phoneRequired": "Enter your phone number.",
+      "phoneInvalid": "Phone must be 11 digits, like 03XXXXXXXXX.",
+      "passwordRequired": "Enter your password.",
+      "passwordWeak": "Use at least 8 characters with letters and numbers.",
+      "passwordLong": "Password must be at most 72 characters.",
+      "passwordMismatch": "The passwords do not match.",
+      "areaRequired": "Enter your area.",
+      "areaLength": "Area must be at most 60 characters.",
+      "identifierRequired": "Enter your email or phone number.",
+      "emailTaken": "An account with this email already exists.",
+      "phoneTaken": "An account with this phone number already exists.",
+      "invalidLogin": "The email/phone or password is not correct.",
+      "notActive": "This account is not active. Please contact the administrator.",
+      "locked": "Too many failed attempts. Try again in 15 minutes.",
+      "tooMany": "Too many requests. Please wait a few minutes and try again.",
+      "network": "Cannot reach the server. Check your connection and try again.",
+      "server": "Something went wrong. Please try again."
+    }
   }
 }

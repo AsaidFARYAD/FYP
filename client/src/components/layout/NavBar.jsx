@@ -1,6 +1,7 @@
 // Common navigation bar for every role (UI-1): logo, role links, language, and either
 // log in / sign up (guest) or the notification bell and account (signed in).
-// On small screens the links move into a menu panel.
+// On small screens the links move into a menu panel. The bell's unread count comes
+// with notifications in Increment 5.
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import Logo from './Logo.jsx';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import LanguageSwitcher from '../ui/LanguageSwitcher.jsx';
+import AccountMenu from './AccountMenu.jsx';
 
 export default function NavBar({ role = ROLES.GUEST, unread = 0 }) {
   const { t } = useTranslation();
@@ -52,9 +54,7 @@ export default function NavBar({ role = ROLES.GUEST, unread = 0 }) {
                   </span>
                 )}
               </Button>
-              <Button variant="ghost" to="/account" className="!px-0" aria-label={t('nav.account')}>
-                <span className="grid size-10 place-items-center rounded-full bg-forest-tint text-forest"><Icon name="user" /></span>
-              </Button>
+              <AccountMenu />
             </>
           )}
           <button
