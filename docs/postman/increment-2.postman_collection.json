@@ -1,0 +1,1777 @@
+{
+  "info": {
+    "_postman_id": "730eacbd-bfbe-4bfa-a8e6-f699d2c46071",
+    "name": "Community Hub · Increment 2 API",
+    "description": "API tests for Increment 2 (SDD Table 4.1): provider profile, photos, CNIC upload, public profile, provider search and own account.\nSee docs/test-reports/increment-2-postman.md.\n\nRun against a local API (`npm run dev:server`). Each run creates one provider and one user with new emails, and deactivates the provider at the end.\nUpload requests read files from docs/postman/files: with Newman pass `--working-dir docs/postman`; in the Postman app set the working directory to docs/postman (Settings > General).\nThe run makes 6 auth requests; the auth limit is 20 per 15 minutes (SEC-7).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "password",
+      "value": "Postman123"
+    },
+    {
+      "key": "newPassword",
+      "value": "Postman456"
+    },
+    {
+      "key": "providerEmail",
+      "value": ""
+    },
+    {
+      "key": "providerPhone",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": ""
+    },
+    {
+      "key": "userPhone",
+      "value": ""
+    },
+    {
+      "key": "providerToken",
+      "value": ""
+    },
+    {
+      "key": "oldProviderToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "profileId",
+      "value": ""
+    },
+    {
+      "key": "photoPath",
+      "value": ""
+    },
+    {
+      "key": "skill",
+      "value": ""
+    },
+    {
+      "key": "area",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Set up: a provider and a user",
+      "item": [
+        {
+          "name": "Pick a service category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: categories listed', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json().categories;",
+                  "pm.test('at least one service category is seeded', () => pm.expect(list.length).to.be.above(0));",
+                  "pm.collectionVariables.set('categoryId', list[0]._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories?type=service",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "service"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register a provider",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// New email, phone, skill and area for every run, so the tests can be repeated.",
+                  "const stamp = String(Date.now());",
+                  "pm.collectionVariables.set('providerEmail', `postman.provider.${stamp}@example.com`);",
+                  "pm.collectionVariables.set('providerPhone', '03' + stamp.slice(-9));",
+                  "pm.collectionVariables.set('skill', `pmskill${stamp.slice(-6)}`);",
+                  "pm.collectionVariables.set('area', `Postman Town ${stamp.slice(-6)}`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201: provider account created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Provider\",\n  \"email\": \"{{providerEmail}}\",\n  \"phone\": \"{{providerPhone}}\",\n  \"password\": \"{{password}}\",\n  \"area\": \"{{area}}\",\n  \"role\": \"provider\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register a user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const stamp = String(Date.now() + 1);",
+                  "pm.collectionVariables.set('userEmail', `postman.user.${stamp}@example.com`);",
+                  "pm.collectionVariables.set('userPhone', '03' + String(Number(stamp.slice(-9)) + 1).padStart(9, '0').slice(-9));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201: user account created', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman User\",\n  \"email\": \"{{userEmail}}\",\n  \"phone\": \"{{userPhone}}\",\n  \"password\": \"{{password}}\",\n  \"area\": \"Block C, Vehari\",\n  \"role\": \"user\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provider logs in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('providerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{providerEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "User logs in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('userToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{userEmail}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Provider profile (FR-1.7, D-29)",
+      "item": [
+        {
+          "name": "Refuse without a token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401: login needed', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse a user (not a provider)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403: providers only (FR-1.5)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "No profile before the first save (D-29)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: answered', () => pm.response.to.have.status(200));",
+                  "pm.test('profile is null', () => pm.expect(pm.response.json().profile).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse invalid fields",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: refused', () => pm.response.to.have.status(400));",
+                  "const e = pm.response.json().errors;",
+                  "pm.test('errors for services, radius, charge and location', () => ['categoryIds', 'serviceRadiusKm', 'visitCharge', 'serviceLocation.lat'].forEach((k) => pm.expect(e).to.have.property(k)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryIds\": [],\n  \"serviceRadiusKm\": 30,\n  \"visitCharge\": -5,\n  \"serviceLocation\": {\n    \"lat\": 100,\n    \"lng\": 0\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "First save creates the profile; protected fields are ignored",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: saved', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json().profile;",
+                  "pm.collectionVariables.set('profileId', p.id);",
+                  "pm.test('service location and radius saved', () => { pm.expect(p.serviceLocation).to.eql({ lat: 30.045, lng: 72.35 }); pm.expect(p.serviceRadiusKm).to.eql(10); });",
+                  "pm.test('cannot make itself verified or rated', () => { pm.expect(p.verified).to.eql(false); pm.expect(p.verification.status).to.eql('unverified'); pm.expect(p.ratingAvg).to.eql(0); pm.expect(p.completedJobs).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryIds\": [\n    \"{{categoryId}}\"\n  ],\n  \"skills\": [\n    \"{{skill}}\",\n    \"House wiring\"\n  ],\n  \"experienceYears\": 5,\n  \"visitCharge\": 500,\n  \"workingHours\": \"9 am to 6 pm\",\n  \"bio\": \"Created by the Postman tests.\",\n  \"serviceLocation\": {\n    \"lat\": 30.045,\n    \"lng\": 72.35\n  },\n  \"serviceRadiusKm\": 10,\n  \"verification\": {\n    \"status\": \"verified\"\n  },\n  \"ratingAvg\": 5,\n  \"completedJobs\": 99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Photos and CNIC upload (FR-1.7, FR-1.8, SEC-3, SEC-5)",
+      "item": [
+        {
+          "name": "Refuse a file that is not an image",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: refused by its content, not its name', () => pm.response.to.have.status(400));",
+                  "pm.test('error on the photo field', () => pm.expect(pm.response.json().errors).to.have.property('photo'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me",
+                "photo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "files/not-an-image.jpg"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Upload a profile photo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: uploaded', () => pm.response.to.have.status(200));",
+                  "const url = pm.response.json().profile.profilePhoto;",
+                  "pm.test('random file name in the public folder', () => pm.expect(url).to.match(/^\\/uploads\\/providers\\/[a-f0-9]{32}\\.png$/));",
+                  "pm.collectionVariables.set('photoPath', url.slice(1)); // without the first /, the next request adds it"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me",
+                "photo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": "files/test-photo.png"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "The photo is served publicly",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: photo served', () => pm.response.to.have.status(200));",
+                  "pm.test('served as a PNG image', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('image/png'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/{{photoPath}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "{{photoPath}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CNIC: refuse only one side",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: both sides needed', () => pm.response.to.have.status(400));",
+                  "pm.test('error for the back', () => pm.expect(pm.response.json().errors).to.have.property('cnicBack'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me",
+                "verification"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cnicFront",
+                  "type": "file",
+                  "src": "files/test-photo.png"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CNIC: both sides make the profile Pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 202: waiting for the administrator (Fig. 4.14)', () => pm.response.to.have.status(202));",
+                  "pm.test('status pending', () => pm.expect(pm.response.json().verification.status).to.eql('pending'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me",
+                "verification"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cnicFront",
+                  "type": "file",
+                  "src": "files/test-photo.png"
+                },
+                {
+                  "key": "cnicBack",
+                  "type": "file",
+                  "src": "files/test-photo.png"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "CNIC: refuse a second request while Pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409: already waiting', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me/verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me",
+                "verification"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cnicFront",
+                  "type": "file",
+                  "src": "files/test-photo.png"
+                },
+                {
+                  "key": "cnicBack",
+                  "type": "file",
+                  "src": "files/test-photo.png"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Own profile shows Pending, never the CNIC paths",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: answered', () => pm.response.to.have.status(200));",
+                  "pm.test('verification is pending', () => pm.expect(pm.response.json().profile.verification.status).to.eql('pending'));",
+                  "pm.test('no CNIC file paths (SEC-5)', () => pm.expect(pm.response.text()).to.not.include('cnic/'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Public profile and search (FR-2.1 to FR-2.5, BR-8)",
+      "item": [
+        {
+          "name": "Public profile hides private details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: shown to visitors', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json().profile;",
+                  "pm.test('name and services shown', () => { pm.expect(p.name).to.eql('Postman Provider'); pm.expect(p.categories.length).to.eql(1); });",
+                  "pm.test('no verification details for the public', () => pm.expect(p).to.not.have.property('verification'));",
+                  "pm.test('no CNIC paths, password hash, email or phone in the reply (SEC-5, SEC-6)', () => {",
+                  "  const text = pm.response.text();",
+                  "  ['cnic', 'passwordHash', 'tokenVersion', pm.collectionVariables.get('providerEmail'), pm.collectionVariables.get('providerPhone')].forEach((k) => pm.expect(text).to.not.include(k));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "{{profileId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse a bad provider id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: invalid identifier', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/not-an-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "not-an-id"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search near the provider finds it, with the distance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: searched', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().providers.map((p) => p.id);",
+                  "pm.test('the provider is found', () => pm.expect(ids).to.include(pm.collectionVariables.get('profileId')));",
+                  "const card = pm.response.json().providers.find((p) => p.id === pm.collectionVariables.get('profileId'));",
+                  "pm.test('distance is 0 km', () => pm.expect(card.distanceKm).to.eql(0));",
+                  "pm.test('no CNIC paths, password hash, email or phone in the reply (SEC-5, SEC-6)', () => {",
+                  "  const text = pm.response.text();",
+                  "  ['cnic', 'passwordHash', 'tokenVersion', pm.collectionVariables.get('providerEmail'), pm.collectionVariables.get('providerPhone')].forEach((k) => pm.expect(text).to.not.include(k));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?categoryId={{categoryId}}&lat=30.045&lng=72.35",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "lat",
+                  "value": "30.045"
+                },
+                {
+                  "key": "lng",
+                  "value": "72.35"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search far away does not find it (BR-8)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: searched', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().providers.map((p) => p.id);",
+                  "pm.test('outside its 10 km radius', () => pm.expect(ids).to.not.include(pm.collectionVariables.get('profileId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?categoryId={{categoryId}}&lat=31.52&lng=74.36",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "categoryId",
+                  "value": "{{categoryId}}"
+                },
+                {
+                  "key": "lat",
+                  "value": "31.52"
+                },
+                {
+                  "key": "lng",
+                  "value": "74.36"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Keyword matches a skill (FR-2.1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: searched', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().providers.map((p) => p.id);",
+                  "pm.test('found by its skill', () => pm.expect(ids).to.include(pm.collectionVariables.get('profileId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?q={{skill}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{skill}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Typed area matches without a map point (D-34)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: searched', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().providers.map((p) => p.id);",
+                  "pm.test('found by its area name', () => pm.expect(ids).to.eql([pm.collectionVariables.get('profileId')]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?area={{area}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "area",
+                  "value": "{{area}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verified filter leaves out a Pending provider (FR-2.4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: searched', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().providers.map((p) => p.id);",
+                  "pm.test('not verified yet, so not shown', () => pm.expect(ids).to.not.include(pm.collectionVariables.get('profileId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?q={{skill}}&verified=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{skill}}"
+                },
+                {
+                  "key": "verified",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Price filter (FR-2.4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: searched', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().providers.map((p) => p.id);",
+                  "pm.test('Rs. 500 is above Rs. 400, so not shown', () => pm.expect(ids).to.not.include(pm.collectionVariables.get('profileId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?q={{skill}}&maxPrice=400",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{skill}}"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "400"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse sort by distance without a location",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: a location is needed', () => pm.response.to.have.status(400));",
+                  "pm.test('error on sort', () => pm.expect(pm.response.json().errors).to.have.property('sort'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?sort=distance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "distance"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse latitude without longitude",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: both are needed', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?lat=30.045",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "30.045"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Own account (FR-1.9, D-31)",
+      "item": [
+        {
+          "name": "Edit name and home location; role and email cannot change",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: saved', () => pm.response.to.have.status(200));",
+                  "const u = pm.response.json().user;",
+                  "pm.test('name and location saved', () => { pm.expect(u.name).to.eql('Postman Provider Edited'); pm.expect(u.location).to.eql({ lat: 30.045, lng: 72.35 }); });",
+                  "pm.test('role and email unchanged (SEC-8)', () => { pm.expect(u.role).to.eql('provider'); pm.expect(u.email).to.eql(pm.collectionVariables.get('providerEmail')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Provider Edited\",\n  \"location\": {\n    \"lat\": 30.045,\n    \"lng\": 72.35\n  },\n  \"role\": \"admin\",\n  \"email\": \"someone.else@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse another account's phone number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409: phone already used', () => pm.response.to.have.status(409));",
+                  "pm.test('error on phone', () => pm.expect(pm.response.json().errors).to.have.property('phone'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"{{userPhone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse a wrong current password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: wrong password', () => pm.response.to.have.status(400));",
+                  "pm.test('error on currentPassword', () => pm.expect(pm.response.json().errors).to.have.property('currentPassword'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"Wrong12345\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change password; a new token is returned",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: changed', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('oldProviderToken', pm.collectionVariables.get('providerToken'));",
+                  "pm.collectionVariables.set('providerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "The old token no longer works (D-19)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401: old sessions ended', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{oldProviderToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Log in with the new password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: logged in', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('providerToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{providerEmail}}\",\n  \"password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refuse deactivation with a wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: wrong password', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "deactivate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"Wrong12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate the provider",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: deactivated', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me/deactivate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me",
+                "deactivate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "After deactivation: the token stops working",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401: session ended', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{providerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "After deactivation: login is refused",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403: account not active', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{providerEmail}}\",\n  \"password\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "After deactivation: gone from search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: searched', () => pm.response.to.have.status(200));",
+                  "const ids = pm.response.json().providers.map((p) => p.id);",
+                  "pm.test('not shown any more (FR-2.3)', () => pm.expect(ids).to.not.include(pm.collectionVariables.get('profileId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/search/providers?q={{skill}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "providers"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{skill}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "After deactivation: public profile is hidden",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404: not found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/providers/{{profileId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "providers",
+                "{{profileId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

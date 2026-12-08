@@ -10,16 +10,18 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Project setup (client / server / ai-service) | Done |
 | Design (direction B "Trusted Local") | Done: chosen in Figma, built in code after the Figma plan limit (D-24 to D-26) |
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
-| **Increment 2: Search and discovery** | **Built and tested.** Backend (provider profile, photos, CNIC upload, account, search) and pages (search with map, provider profile, My profile, verification, account). Open: Postman tests for the Increment 2 endpoints |
+| **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
 | Increment 3: Jobs and offers | Not started. Needs answers to O-6, O-7, O-8, O-9 |
 | Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
 | Increments 5–6 | Not started |
 | Tests (2026-12-08) | Server 89/89 with the test database (53 without it); client 24/24; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest feature commit `16073de`. Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 2 Postman tests (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
+| latest | 2026-12-08 | Increment 2 Postman tests (collection, test files, report) with this process log |
+| `4e29c9d` | 2026-12-08 | Process log: status overview and commit list |
 | `16073de` | 2026-12-08 | Increment 2 pages: search with map, provider profile, account |
 | `4a8ca7f` | 2026-12-08 | Increment 2 backend: provider profile, photos, CNIC upload, account, search |
 | `20a6ddd` | 2026-12-08 | Increment 1 Postman tests, simpler client auth code, flaky server test fixed |
@@ -196,4 +198,11 @@ Afterwards the two accounts, their profiles and all uploaded files were deleted 
 
 **Checks:** client tests 24/24; production build succeeds, main bundle 478 kB (map 150 kB loads only on map pages); server tests 89/89 with the test database, 53/53 without.
 
-**Still open in Increment 2:** Postman collection for the Increment 2 endpoints; FR-2.6 suggestions ("could"); FR-2.2 AI keywords (Increment 4).
+**Still open in Increment 2:** FR-2.6 suggestions ("could"); FR-2.2 AI keywords (Increment 4).
+
+### Increment 2: Postman API tests (2026-12-08)
+Collection `docs/postman/increment-2.postman_collection.json` (39 requests in 5 folders) with two small test files in `docs/postman/files`. It creates its own provider and user, then tests the provider profile, photo and CNIC upload, the public profile, search (radius, keyword, area, filters, sort) and the own account (edit, password change, deactivation).
+
+**Result:** run with Newman 6 against the local API: 39 requests, 68 assertions, 0 failed (9.7 s). The saved files were the real 70-byte test picture; the CNIC copies were in the private folder. Afterwards the two accounts, the profile and the files were deleted (0 users left) and the server was stopped. Report: `docs/test-reports/increment-2-postman.md`.
+
+With this, **Increment 2 is complete**: backend, pages, server tests, browser checks and Postman.
