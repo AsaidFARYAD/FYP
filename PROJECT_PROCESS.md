@@ -8,11 +8,26 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Area | Status |
 |---|---|
 | Project setup (client / server / ai-service) | Done |
-| Increment 1 backend (models, auth, categories, seeds) | Done: 67 server tests passing; Postman: 39/39 assertions pass (admin folder waits for seeded admin) |
-| Frontend UI build | **Phase 1 (inspection) done.** **Phase 2 (design system + home page) built in code** from Figma direction B |
-| Increment 2 | Backend done (89 server tests). Pages done and tested in the browser: search with map, provider profile, My profile with photos, verification, account. Postman for Increment 2 still to do |
-| Increments 3–6 backend | Not started |
-| Git | Initialised 2026-12-07, branch `main`. Remote `origin` = github.com/AsaidFARYAD/FYP (public, not pushed yet) |
+| Design (direction B "Trusted Local") | Done: chosen in Figma, built in code after the Figma plan limit (D-24 to D-26) |
+| **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
+| **Increment 2: Search and discovery** | **Built and tested.** Backend (provider profile, photos, CNIC upload, account, search) and pages (search with map, provider profile, My profile, verification, account). Open: Postman tests for the Increment 2 endpoints |
+| Increment 3: Jobs and offers | Not started. Needs answers to O-6, O-7, O-8, O-9 |
+| Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
+| Increments 5–6 | Not started |
+| Tests (2026-12-08) | Server 89/89 with the test database (53 without it); client 24/24; production build succeeds |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest feature commit `16073de`. Commit list below |
+
+### Commits on `main`
+| Commit | Date | What |
+|---|---|---|
+| `16073de` | 2026-12-08 | Increment 2 pages: search with map, provider profile, account |
+| `4a8ca7f` | 2026-12-08 | Increment 2 backend: provider profile, photos, CNIC upload, account, search |
+| `20a6ddd` | 2026-12-08 | Increment 1 Postman tests, simpler client auth code, flaky server test fixed |
+| `af93e0b` | 2026-12-08 | Increment 1 account pages, session handling, role guards |
+| `a729183` | 2026-12-07 | Home search follows FR-2.1 (keyword, category, area) |
+| `19ac5a6` | 2026-12-07 | Merge of GitHub's initial README history |
+| `707d384` | 2026-12-07 | Direction B design system and home page |
+| `2bdfed9`, `2388dba` | 2026-12-07 | Increment 1 backend and AI service setup; first UI draft, rolled back |
 
 ---
 
@@ -45,10 +60,10 @@ A coded purple/3D design system and homepage were built, then rolled back at the
 - Checked: Urdu RTL reading order for mixed numbers (numbers kept as separate LTR text), no phone numbers shown (SEC-6), sample data labelled.
 - Not possible: copying Figma Community files (Untitled UI, Airbnb kit) through the integration; they were used as layout references only. Koala UI's Figma file is paid, so it was not used.
 
-### Figma design system (2026-12-07), in progress
+### Figma design system (2026-12-07), stopped at the plan limit
 - Page "02 · Design system" created in the Figma file.
 - Done and checked by screenshot: 18 colour variables and 17 size variables (spacing, radius, 40/48 px control heights); 19 text styles (EN Fraunces/Inter, UR Noto Nastaliq Urdu/Noto Sans Arabic, HI Noto Sans Devanagari; smallest body size 14 px for UI-2); a Foundations board; atom components bound to the variables: Button (4 variants × 2 sizes), Input (Default/Focus/Error, LTR and RTL, required * and error message under the field for UI-4), Chip, Badge (Verified/Available/Busy/Pending/Sample), Rating, Notification bell, Language switcher (EN/UR/HI).
-- Not done: pattern components (role navigation bar, provider card, search bar, category tile). The Figma Starter plan's MCP tool-call limit was reached before they could be built. A first attempt failed on a script error, so a partial "Components · Patterns" board may be on the canvas; it is removed and rebuilt by the next attempt.
+- Not done in Figma: pattern components (role navigation bar, provider card, search bar, category tile). The Figma Starter plan's MCP tool-call limit was reached first, and the team chose to design in code instead (D-25). These patterns now exist as React components. A partial "Components · Patterns" board may still be on the Figma canvas.
 
 ### Phase 2: design system and home page in code (2026-12-07)
 Built from the approved direction B after the Figma plan limit was reached (D-25, D-26).
