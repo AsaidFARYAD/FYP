@@ -1,0 +1,33 @@
+// Calls to /api/jobs and /api/offers (FR-3.1 to FR-3.8, FR-4.1 to FR-4.3).
+import { api } from './client.js';
+
+// Posting a job. With photos the form is sent as multipart data; every field is text
+// there, which the server converts (D-47). Without photos it is plain JSON.
+export function postJob(job, photos = []) {
+  if (photos.length === 0) return api.post('/jobs', job).then((r) => r.data.job);
+  const form = new FormData();
+  for (const [key, value] of Object.entries(job)) {
+    if (value !== undefined && value !== null && value !== '') form.append(key, String(value));
+  }
+  for (const photo of photos) form.append('photos', photo);
+  return api.post('/jobs', form).then((r) => r.data.job);
+}
+
+// A user gets { jobs }; a provider gets { directRequests, offers, jobs } (D-47).
+export const fetchMyJobs = () => api.get('/jobs').then((r) => r.data);
+export const fetchMatchingJobs = () => api.get('/jobs/matching').then((r) => r.data);
+export const fetchJob = (id) => api.get(`/jobs/${id}`).then((r) => r.data.job);
+
+export const fetchOffers = (jobId) => api.get(`/jobs/${jobId}/offers`).then((r) => r.data.offers);
+export const sendOffer = (jobId, offer) => api.post(`/jobs/${jobId}/offers`, offer).then((r) => r.data.offer);
+export const acceptOffer = (offerId) => api.patch(`/offers/${offerId}/accept`).then((r) => r.data.job);
+
+export const sendDirectRequest = (jobId, profileId) =>
+  api.post(`/jobs/${jobId}/direct-request`, { profileId }).then((r) => r.data.job);
+// action: 'accept' | 'decline' (provider) or 'makePublic' (customer)
+export const answerDirectRequest = (jobId, action) =>
+  api.patch(`/jobs/${jobId}/direct-request`, { action }).then((r) => r.data);
+
+// action: 'start' | 'complete' | 'confirm' | 'cancel'
+export const changeJobStatus = (jobId, change) =>
+  api.patch(`/jobs/${jobId}/status`, change).then((r) => r.data.job);

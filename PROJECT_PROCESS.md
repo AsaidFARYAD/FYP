@@ -11,16 +11,17 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Design (direction B "Trusted Local") | Done: chosen in Figma, built in code after the Figma plan limit (D-24 to D-26) |
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
-| Increment 3: Jobs and offers | **Backend built and tested** (jobs, offers, hiring, direct requests, status changes, notifications, scheduler). Next: pages, then Postman |
+| Increment 3: Jobs and offers | Backend built and tested. **Pages built, browser check only partly done.** Next: finish the browser check, then Postman |
 | Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
 | Increments 5–6 | Not started |
-| Tests (2026-12-08) | Server 115/115 with the test database (57 without it); client 24/24; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 backend (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Tests (2026-12-08) | Server 115/115 with the test database (57 without it); client 29/29; production build succeeds |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 pages (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-08 | Increment 3 backend: jobs, offers, hiring, direct requests, status, notifications, scheduler |
+| latest | 2026-12-08 | Increment 3 pages: post job, my jobs, job page, provider dashboard and work, notifications |
+| `2b08484` | 2026-12-08 | Increment 3 backend: jobs, offers, hiring, direct requests, status, notifications, scheduler |
 | `03d4304` | 2026-12-08 | Increment 3 decisions D-37 to D-46 |
 | `b723ebb` | 2026-12-08 | Increment 2 Postman tests (collection, test files, report) |
 | `4e29c9d` | 2026-12-08 | Process log: status overview and commit list |
@@ -256,3 +257,27 @@ New API, all inside the endpoints of SDD Table 4.2 (details in D-47, D-48):
 - Full server suite: 115/115 with the test database, 57/57 without it. The test database is empty afterwards. The real API starts and connects to MongoDB with the scheduler on.
 
 **Not built yet:** the pages (next), the Postman collection, and the "recommended providers" step of a direct request (Increment 4, D-46).
+
+### Increment 3: Pages (2026-12-08)
+- **User pages:**
+  - `/jobs/new`: post a job. From a provider's page it becomes a direct request.
+  - `/jobs`: current and past jobs.
+  - `/jobs/:id`: details, compare offers (sort by price, rating or distance), accept an offer, direct request status (ask another provider, or make the job public), confirm completion, cancel with a reason, history, and the provider's phone after hiring.
+- **Provider pages:**
+  - `/provider`: matching jobs, with a warning when the profile is incomplete or not verified.
+  - `/provider/requests` ("My work"): direct requests, hired jobs and offers.
+  - `/provider/jobs/:id`: send or edit an offer, accept or decline a direct request, start, complete with the final price, cancel.
+- **Other changes:**
+  - `/notifications`, and the unread count on the bell.
+  - "Request this provider" box on the provider page.
+  - EN/UR/HI translations for all new pages.
+  - The user's "Offers" menu link was removed, because offers are compared on each job's page.
+- **Checks:**
+  - Client tests: 29/29 (new `jobValidation.test.js`). The build succeeds.
+  - The main bundle grew to 516 kB, mostly because of the new translations. All new pages load on demand.
+- **Browser check (partial):**
+  - Done:
+    - As a customer: the empty form shows every error message; posting a job with a map point, address and budget works; the job page shows the details and the history.
+    - As a verified provider: the dashboard shows the job 100 m away, and the bell shows 1 unread notification.
+    - The test accounts and their data were deleted afterwards.
+  - **Not yet checked in the browser:** sending an offer, accepting it, start/complete/confirm, cancel, direct request pages, the notifications page, and Urdu RTL layout.

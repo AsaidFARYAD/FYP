@@ -19,8 +19,7 @@ export const NAV_LINKS = Object.freeze({
   user: [
     { key: 'search', to: '/search' },
     { key: 'postJob', to: '/jobs/new' },
-    { key: 'myJobs', to: '/jobs' },
-    { key: 'offers', to: '/offers' },
+    { key: 'myJobs', to: '/jobs' }, // offers are compared on each job's page (FR-3.3)
     { key: 'reviews', to: '/reviews' },
   ],
   provider: [
@@ -53,16 +52,8 @@ export const SIGNED_IN = ['user', 'provider', 'shop_owner', 'admin'];
 export const PLANNED_PAGES = Object.freeze([
   // Public pages
   { path: '/shops', increment: 5, roles: null },
-  // Any signed-in member
-  { path: '/notifications', increment: 5, roles: SIGNED_IN },
   // User pages
-  { path: '/jobs/new', increment: 3, roles: ['user'] },
-  { path: '/jobs', increment: 3, roles: ['user'] },
-  { path: '/offers', increment: 3, roles: ['user'] },
   { path: '/reviews', increment: 5, roles: ['user'] },
-  // Provider pages
-  { path: '/provider', increment: 3, roles: ['provider'] },
-  { path: '/provider/requests', increment: 3, roles: ['provider'] },
   // Shop owner pages
   { path: '/shop', increment: 5, roles: ['shop_owner'] },
   { path: '/shop/catalogue', increment: 5, roles: ['shop_owner'] },

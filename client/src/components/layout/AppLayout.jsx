@@ -1,8 +1,9 @@
-import { Suspense, useState } from 'react';
-import { Outlet } from 'react-router';
+import { Suspense, useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { resendVerification } from '../../api/auth.js';
+import { fetchNotifications } from '../../api/notifications.js';
 import NavBar from './NavBar.jsx';
 import Footer from './Footer.jsx';
 
@@ -29,11 +30,29 @@ function VerifyBanner({ email }) {
   );
 }
 
+// The bell's unread count (FR-8.1). It is loaded again on every page change, so it
+// is up to date after the member opens a notification or acts on a job.
+function useUnreadCount(signedIn) {
+  const { pathname } = useLocation();
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    if (!signedIn) {
+      setUnread(0);
+      return undefined;
+    }
+    let current = true;
+    fetchNotifications().then((d) => current && setUnread(d.unreadCount)).catch(() => {});
+    return () => { current = false; };
+  }, [signedIn, pathname]);
+  return unread;
+}
+
 export default function AppLayout() {
   const { user, role } = useAuth();
+  const unread = useUnreadCount(Boolean(user));
   return (
     <div className="flex min-h-screen flex-col">
-      <NavBar role={role} />
+      <NavBar role={role} unread={unread} />
       {user && !user.emailVerified && <VerifyBanner email={user.email} />}
       <main className="flex-1">
         {/* Shown for a moment while a page that loads on demand is downloaded. */}

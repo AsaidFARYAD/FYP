@@ -1,11 +1,13 @@
 // Public provider profile, opened from search results (FR-2.5).
 // Shows no phone number or email: contact details are shared only after hiring (SEC-6).
-// Reviews (Increment 5) and "hire this provider" (Increment 3) come later.
+// "Request this provider" sends a direct request (FR-3.4, D-46). Reviews come in Increment 5.
 import { useEffect, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { fetchPublicProfile } from '../../api/providers.js';
 import { describeError } from '../../api/client.js';
+import { fetchMyJobs, sendDirectRequest } from '../../api/jobs.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { categoryName, formatPrice } from '../../utils/format.js';
 import { ProviderPhoto, AvailabilityBadge } from '../../components/providers/ProviderCard.jsx';
 import MapView from '../../components/map/MapView.jsx';
@@ -20,6 +22,61 @@ function Fact({ label, children }) {
       <dt className="text-sm text-stone">{label}</dt>
       <dd className="text-base font-semibold text-ink">{children}</dd>
     </div>
+  );
+}
+
+// FR-3.4: a user asks this provider to do a job, either a new job or one of their
+// open direct jobs that is not waiting for anyone (after a decline or time-out, D-39).
+function HireBox({ profile }) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { role } = useAuth();
+  const [jobs, setJobs] = useState([]);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (role !== 'user') return;
+    fetchMyJobs()
+      .then((d) => setJobs(d.jobs.filter((j) => j.status === 'Open' && j.visibility === 'direct' && !j.directRequest)))
+      .catch(() => setJobs([]));
+  }, [role]);
+
+  if (role !== 'user' && role !== 'guest') return null; // providers, shops and admins do not hire
+  if (role === 'guest') return <Button to="/login" className="self-start">{t('hire.loginToHire')}</Button>;
+
+  async function sendTo(job) {
+    setBusy(true);
+    setError(null);
+    try {
+      await sendDirectRequest(job.id, profile.id);
+      navigate(`/jobs/${job.id}`, { state: { notice: 'postJob.directSent' } });
+    } catch (err) {
+      setError(t(describeError(err).key ?? 'jobs.actionFailed'));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border border-line bg-card p-5">
+      <h2 className="text-lg font-semibold text-ink">{t('hire.title', { name: profile.name })}</h2>
+      <p className="text-sm text-stone">{t('hire.text')}</p>
+      {error && <p className="text-sm text-danger">{error}</p>}
+      <Button to={`/jobs/new?provider=${profile.id}`} className="self-start">{t('hire.newJob')}</Button>
+      {jobs.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-ink">{t('hire.existing')}</p>
+          <ul className="flex flex-col gap-2">
+            {jobs.map((j) => (
+              <li key={j.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-sunken px-3 py-2">
+                <span className="text-sm text-ink">{categoryName(j.category, i18n.language)}: {j.description.slice(0, 60)}</span>
+                <Button variant="secondary" disabled={busy} onClick={() => sendTo(j)}>{t('hire.send')}</Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -69,6 +126,8 @@ export default function ProviderPage() {
           {p.area && <p className="flex items-center gap-1 text-sm text-stone"><Icon name="pin" size={15} />{p.area}</p>}
         </div>
       </header>
+
+      <HireBox profile={p} />
 
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {p.visitCharge != null && <Fact label={t('providerPage.visitCharge')}><span className="ltr-nums">{formatPrice(p.visitCharge)}</span></Fact>}

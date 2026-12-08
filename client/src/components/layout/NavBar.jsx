@@ -1,7 +1,7 @@
 // Common navigation bar for every role (UI-1): logo, role links, language, and either
 // log in / sign up (guest) or the notification bell and account (signed in).
-// On small screens the links move into a menu panel. The bell's unread count comes
-// with notifications in Increment 5.
+// On small screens the links move into a menu panel. The bell shows the unread
+// count (FR-8.1), which AppLayout loads.
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
