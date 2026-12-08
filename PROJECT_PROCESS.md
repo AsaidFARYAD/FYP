@@ -11,7 +11,7 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Design (direction B "Trusted Local") | Done: chosen in Figma, built in code after the Figma plan limit (D-24 to D-26) |
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
-| Increment 3: Jobs and offers | Not started. Needs answers to O-6, O-7, O-8, O-9 |
+| Increment 3: Jobs and offers | **Started.** Open questions answered (D-37 to D-46). Next: backend |
 | Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
 | Increments 5–6 | Not started |
 | Tests (2026-12-08) | Server 89/89 with the test database (53 without it); client 24/24; production build succeeds |
@@ -206,3 +206,19 @@ Collection `docs/postman/increment-2.postman_collection.json` (39 requests in 5 
 **Result:** run with Newman 6 against the local API: 39 requests, 68 assertions, 0 failed (9.7 s). The saved files were the real 70-byte test picture; the CNIC copies were in the private folder. Afterwards the two accounts, the profile and the files were deleted (0 users left) and the server was stopped. Report: `docs/test-reports/increment-2-postman.md`.
 
 With this, **Increment 2 is complete**: backend, pages, server tests, browser checks and Postman.
+
+## Increment 3: Jobs and offers
+
+### Decisions before building (2026-12-08)
+The open questions O-6 to O-9 were answered, and two more gaps were found while reading the SDD:
+- **Notifications (D-37):** basic in-app notifications now (records + a bell list); email and settings stay in Increment 5.
+- **Verified test providers (D-38):** a development-only script marks test providers Verified; the admin queue stays in Increment 6.
+- **Declined or timed-out direct request (D-39):** the job stays Open; the user picks another provider or makes the job public.
+- **Direct hire (D-40):** `acceptedOfferId` stays empty.
+- **Scheduler safety (D-41, D-45):** a timer inside the server and conditional updates, so running a rule twice changes nothing.
+- **Request time (D-42):** new optional field `directRequestedAt` on `jobRequests`.
+- **Backup (D-43):** moved to Increment 6.
+- **Reliability (D-44):** provider cancellations lower it, user cancellations do not (BR-4).
+- **Where direct requests start (D-46):** the provider's profile page; recommendations come in Increment 4.
+
+**Plan:** (1) backend: jobs, offers, hiring, direct requests, status changes, notifications, scheduler, dev verify script, with server tests; (2) pages: post job, my jobs, job details and offers, provider dashboard, notification bell; (3) Postman.

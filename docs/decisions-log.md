@@ -42,15 +42,21 @@ This file records every decision that goes beyond, or clarifies, the SDD. Each e
 | D-34 | 2026-12-08 | The "Area" text box of FR-2.1 stays. When no map point is chosen, the typed text is matched against the provider's area name (`users.area`). When a point is chosen, the radius rule of BR-8 applies and the text is ignored. No geocoding (D-30) | FR-2.1, D-30 |
 | D-35 | 2026-12-08 | Map: Leaflet 1.9.4 (BSD-2-Clause, no dependencies; listed in the SDD as "Leaflet with OpenStreetMap 1.9.x" and in SI-3) with OpenStreetMap tiles and the required attribution. The map pages load on demand, so the home page does not download Leaflet. OpenStreetMap's public tile server is meant for light use: before a public launch, check its tile usage policy or switch to another free tile source | SI-3 |
 | D-36 | 2026-12-08 | After logging out or deactivating, the app reloads at the home page. This fixes the open issue where logging out on a protected page landed on /login, and leaves nothing of the member in memory | FR-1.9 |
+| D-37 | 2026-12-08 | Basic notifications are built in Increment 3 (answer to O-6): the server saves in-app notification records in the existing `notifications` collection (job posted → matching providers, offer received, hired, direct request declined or timed out, status changes) and the client shows a simple list behind a bell. Email notifications, settings and the rest of FR-7 stay in Increment 5 | Team, O-6 |
+| D-38 | 2026-12-08 | Until the admin verification queue of Increment 6 exists, a development-only script marks chosen test providers as Verified so offers (BR-1) can be tested. It refuses to run when `NODE_ENV` is `production` and is never part of the app (answer to O-7) | Team, O-7 |
+| D-39 | 2026-12-08 | When a direct request is declined, or the provider does not reply within 2 hours, the job stays Open and the user is notified. The user then either sends a direct request to another provider or makes the job public so matching providers can send offers (answer to O-8; Fig. 4.15 keeps the job Open) | Team, O-8, UC-08 |
+| D-40 | 2026-12-08 | For a direct hire, `acceptedOfferId` stays empty. `assignedProviderId` holds the provider and the `statusHistory` entry records that the hire came from a direct request (answer to O-8) | Team, O-8 |
+| D-41 | 2026-12-08 | Scheduler duplicate-run protection uses idempotent conditional updates only (for example, update a job to Expired only where it is still Open and past `expiresAt`). No lock field and no schema change (answer to O-9) | Team default, O-9 |
+| D-42 | 2026-12-08 | One optional date field, `directRequestedAt`, is added to `jobRequests`. It is set when a direct request is sent, and the 2-hour timeout (UC-08) is checked against it. No new collection | Team |
+| D-43 | 2026-12-08 | The nightly database backup listed for the scheduler (SDD 4.3) moves to Increment 6 ("hardening"), because it needs MongoDB Database Tools on the deployment machine. Increment 3 builds the three job rules: 7-day expiry (BR-5), 48-hour auto-confirm (BR-6) and the 2-hour direct timeout (UC-08) | Team |
+| D-44 | 2026-12-08 | Reliability counting (BR-4): `acceptedJobs` goes up by one when a provider is hired, and `completedJobs` goes up by one when the job is confirmed (by the user or automatically after 48 h). If the provider cancels, the accepted job stays counted, so reliability drops. If the user cancels, the accepted count is taken back, so reliability does not change | BR-4, FR-3.7 |
+| D-45 | 2026-12-08 | The scheduler runs inside the Express server with a plain timer (no extra library) and checks the three job rules every few minutes, using the conditional updates of D-41. It is switched off in tests, which call the rules directly | SDD 4.3, D-41 |
+| D-46 | 2026-12-08 | In Increment 3 a direct request is sent from the provider's public profile page. Sending one from the ranked recommendations (FR-6.3) comes with the AI engine in Increment 4 | FR-3.4, FR-6.3 |
 
 ## Open: must be decided before the increment named
 
 | # | Needed by | Question |
 |---|---|---|
-| O-6 | Inc. 3 | Notifications are planned for Inc. 5, but Inc. 3 must "notify matching providers". Build the basic notification service in Inc. 3? |
-| O-7 | Inc. 3 | Verification queue is planned for Inc. 6, but offers need verified providers (BR-1) in Inc. 3. Use seed data for testing? |
-| O-8 | Inc. 3 | After a direct request is declined or times out (2 h), what happens to the job? What is `acceptedOfferId` for a direct hire? |
-| O-9 | Inc. 3 | Duplicate-run protection for scheduler jobs: idempotent conditional updates only, or also a lock stored in a field of the `settings` document (a schema change)? No new collection is allowed |
 | O-10 | Inc. 4 | Retraining data: should the AI service read `trainingSamples` read-only (Fig. 2.1, 4.7.2), or should Express send the samples in the `/retrain` request (SDD 4.3: "the only component allowed to read and write the database")? |
 | O-11 | Inc. 4 | Who writes `modelVersions`? Recommended under D-3: the AI service returns metrics and Express writes the record |
 | O-12 | Inc. 4 | Does the 1,500-sample dataset exist yet? |
