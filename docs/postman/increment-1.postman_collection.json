@@ -1,0 +1,953 @@
+{
+  "info": {
+    "_postman_id": "31ceacbb-b06a-4bb8-9911-81b2e6b16dbf",
+    "name": "Community Hub · Increment 1 API",
+    "description": "API tests for Increment 1 (SDD Table 4.1): registration, login, roles and categories. See docs/test-reports/increment-1-postman.md.\n\nRun against a local API (`npm run dev:server`). The auth routes allow 20 requests per 15 minutes (SEC-7); one run uses 12, so wait 15 minutes between full runs.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Categories (public)",
+      "description": "GET /api/categories, FR-9.4. No login needed.",
+      "item": [
+        {
+          "name": "List service categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: categories are public', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json().categories;",
+                  "pm.test('15 active service categories from the SDD list', () => pm.expect(list).to.have.lengthOf(15));",
+                  "pm.test('every category is a service category with a name', () => list.forEach((c) => { pm.expect(c.type).to.eql('service'); pm.expect(c.name).to.be.a('string'); }));",
+                  "pm.test('sorted by name', () => { const names = list.map((c) => c.name); pm.expect(names).to.eql([...names].sort()); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories?type=service",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "service"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reject an unknown category type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: invalid type is refused', () => pm.response.to.have.status(400));",
+                  "pm.test('error is shown for the field \"type\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('type'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories?type=wrong",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "wrong"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Register (FR-1.1, FR-1.2, SEC-8)",
+      "description": "Each run uses a new email and phone, made in the first request.",
+      "item": [
+        {
+          "name": "Register a new user",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// A new email and phone for every run, so the test can be repeated.",
+                  "const stamp = Date.now();",
+                  "pm.collectionVariables.set('email', `postman.${stamp}@example.com`);",
+                  "pm.collectionVariables.set('phone', '03' + String(stamp).slice(-9));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201: account created', () => pm.response.to.have.status(201));",
+                  "const user = pm.response.json().user;",
+                  "pm.test('role is user and email is not verified yet', () => { pm.expect(user.role).to.eql('user'); pm.expect(user.emailVerified).to.eql(false); });",
+                  "pm.test('never returns the password hash or tokens (SEC-6)', () => {",
+                  "  const text = pm.response.text();",
+                  "  ['passwordHash', 'tokenVersion', 'failedLogins', 'verifyTokenHash', 'resetTokenHash'].forEach((k) => pm.expect(text).to.not.include(k));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"area\": \"Block C, Vehari\",\n  \"role\": \"user\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refuse the same email and phone again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409: account already exists', () => pm.response.to.have.status(409));",
+                  "pm.test('error is shown for the field \"email\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('email'));",
+                  "pm.test('error is shown for the field \"phone\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('phone'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Tester\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"password\": \"{{password}}\",\n  \"area\": \"Block C, Vehari\",\n  \"role\": \"user\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refuse role admin (SEC-8)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: admin cannot register', () => pm.response.to.have.status(400));",
+                  "pm.test('error is shown for the field \"role\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('role'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Wants Admin\",\n  \"email\": \"postman.admin.try@example.com\",\n  \"phone\": \"03000000000\",\n  \"password\": \"{{password}}\",\n  \"area\": \"Vehari\",\n  \"role\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refuse invalid fields (FR-1.2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: invalid fields are refused', () => pm.response.to.have.status(400));",
+                  "pm.test('error is shown for the field \"name\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('name'));",
+                  "pm.test('error is shown for the field \"email\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('email'));",
+                  "pm.test('error is shown for the field \"phone\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('phone'));",
+                  "pm.test('error is shown for the field \"password\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('password'));",
+                  "pm.test('error is shown for the field \"area\" (UI-4)', () => pm.expect(pm.response.json().errors).to.have.property('area'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"123\",\n  \"password\": \"short\",\n  \"area\": \"\",\n  \"role\": \"user\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Login (FR-1.4)",
+      "description": "Login works before email verification (D-21).",
+      "item": [
+        {
+          "name": "Refuse a wrong password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401: wrong password', () => pm.response.to.have.status(401));",
+                  "pm.test('no token is given', () => pm.expect(pm.response.json()).to.not.have.property('token'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{email}}\",\n  \"password\": \"Wrong12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Log in with email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: logged in', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('returns a token and the role', () => { pm.expect(body.token).to.be.a('string'); pm.expect(body.role).to.eql('user'); });",
+                  "pm.collectionVariables.set('userToken', body.token);",
+                  "pm.test('never returns the password hash or tokens (SEC-6)', () => {",
+                  "  const text = pm.response.text();",
+                  "  ['passwordHash', 'tokenVersion', 'failedLogins', 'verifyTokenHash', 'resetTokenHash'].forEach((k) => pm.expect(text).to.not.include(k));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Log in with phone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: phone login works', () => pm.response.to.have.status(200));",
+                  "pm.test('returns a token', () => pm.expect(pm.response.json().token).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{phone}}\",\n  \"password\": \"{{password}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Current member (SEC-2)",
+      "description": "GET /api/users/me needs the token.",
+      "item": [
+        {
+          "name": "Get my account with the token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: token accepted', () => pm.response.to.have.status(200));",
+                  "pm.test('it is the account that logged in', () => pm.expect(pm.response.json().user.email).to.eql(pm.collectionVariables.get('email')));",
+                  "pm.test('never returns the password hash or tokens (SEC-6)', () => {",
+                  "  const text = pm.response.text();",
+                  "  ['passwordHash', 'tokenVersion', 'failedLogins', 'verifyTokenHash', 'resetTokenHash'].forEach((k) => pm.expect(text).to.not.include(k));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Refuse without a token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401: no token, no access', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Refuse a fake token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401: fake token refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{fakeToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Email links (FR-1.3, FR-1.6)",
+      "description": "Real link tokens are only in the email (printed in the API terminal in development), so these requests check the refusals and the neutral replies.",
+      "item": [
+        {
+          "name": "Refuse an invalid verification link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: invalid link refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/verify-email?token=not-a-real-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verify-email"
+              ],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "not-a-real-token"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resend verification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: resend accepted', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/resend-verification",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "resend-verification"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Forgot password for an unknown email gets the same reply",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: same reply for any email, so accounts cannot be discovered', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/forgot",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "forgot"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nobody.postman@example.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refuse an invalid reset link",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: invalid reset link refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/reset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "reset"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"not-a-real-token\",\n  \"password\": \"NewPass123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Role checks (FR-1.5, SEC-4)",
+      "description": "A normal user must not reach admin routes.",
+      "item": [
+        {
+          "name": "User cannot list admin categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403: wrong role refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "User cannot create a category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403: wrong role refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Should Not Exist\",\n  \"type\": \"service\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin route without a token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401: no token refused', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Admin (optional: needs the seeded admin)",
+      "description": "Skipped unless adminIdentifier and adminPassword are set in the environment (create the admin with `npm run seed:admin`). Read-only: nothing is changed.",
+      "item": [
+        {
+          "name": "Admin login",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminIdentifier')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: admin logged in', () => pm.response.to.have.status(200));",
+                  "pm.test('role is admin', () => pm.expect(pm.response.json().role).to.eql('admin'));",
+                  "pm.environment.set('adminToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"{{adminIdentifier}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Admin lists all categories",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200: admin can list', () => pm.response.to.have.status(200));",
+                  "pm.test('includes the 15 service categories', () => pm.expect(pm.response.json().categories.filter((c) => c.type === 'service').length).to.be.at.least(15));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin update with a bad id is refused",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('adminToken')) { pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400: invalid id refused', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/categories/not-an-id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "categories",
+                "not-an-id"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"x\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "password",
+      "value": "Postman123"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "phone",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "fakeToken",
+      "value": "eyJhbGciOiJIUzI1NiJ9.e30.not-a-real-signature"
+    }
+  ]
+}

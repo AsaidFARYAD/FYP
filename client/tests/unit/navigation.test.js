@@ -25,13 +25,21 @@ test('every link label exists in all three languages', () => {
   }
 });
 
-import { plannedPages } from '../../src/routes/navigation.js';
+import { PLANNED_PAGES } from '../../src/routes/navigation.js';
 
 test('planned role pages are limited to their roles; public pages are open', () => {
-  const byPath = Object.fromEntries(plannedPages().map((p) => [p.path, p]));
+  const byPath = Object.fromEntries(PLANNED_PAGES.map((p) => [p.path, p]));
   assert.deepEqual(byPath['/admin/verifications'].roles, ['admin']);
   assert.deepEqual(byPath['/provider'].roles, ['provider']);
   assert.equal(byPath['/search'].roles, null);
   assert.ok(!byPath['/account'].roles.includes('guest'));
   assert.equal(byPath['/register'], undefined, '/register is built, not planned');
+});
+
+test('every navigation link goes to a built or planned page', () => {
+  const built = ['/', '/register'];
+  const planned = PLANNED_PAGES.map((p) => p.path);
+  for (const links of Object.values(NAV_LINKS)) {
+    for (const { to } of links) assert.ok([...built, ...planned].includes(to.split('?')[0]), to);
+  }
 });

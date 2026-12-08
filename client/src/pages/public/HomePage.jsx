@@ -7,6 +7,7 @@ import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { PREVIEW_PROVIDERS } from './previewProviders.js';
+import { useServiceCategories } from '../../hooks/useServiceCategories.js';
 import heroPhoto from '../../assets/photos/electrician.jpg';
 import joinPhoto from '../../assets/photos/carpenter.jpg';
 
@@ -30,6 +31,7 @@ function SectionHeading({ title, subtitle, children }) {
 
 export default function HomePage() {
   const { t } = useTranslation();
+  const categoryState = useServiceCategories(); // shared by the search bar and the grid
   return (
     <>
       {/* Hero */}
@@ -48,7 +50,7 @@ export default function HomePage() {
               </h1>
               <p className="max-w-[560px] text-base leading-relaxed text-white/85 sm:text-lg">{t('home.subtitle')}</p>
             </div>
-            <div className="max-w-[920px]"><SearchBar /></div>
+            <div className="max-w-[920px]"><SearchBar categories={categoryState.categories} /></div>
           </div>
         </div>
       </section>
@@ -69,7 +71,7 @@ export default function HomePage() {
       {/* Categories */}
       <section className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-14 pt-4 lg:px-8">
         <SectionHeading title={t('categories.title')} />
-        <CategoryGrid />
+        <CategoryGrid state={categoryState} />
       </section>
 
       {/* Recommended providers (sample data until Increment 2) */}

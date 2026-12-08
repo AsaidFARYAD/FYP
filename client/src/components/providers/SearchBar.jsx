@@ -4,7 +4,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useServiceCategories } from '../../hooks/useServiceCategories.js';
 import { categoryName } from '../../utils/format.js';
 import { buildSearchQuery } from '../../utils/searchQuery.js';
 import Button from '../ui/Button.jsx';
@@ -25,10 +24,10 @@ function Field({ icon, label, children }) {
 const inputClass = 'w-full bg-transparent text-base text-ink placeholder:text-stone focus:outline-none';
 const Divider = () => <span className="mx-3 h-px bg-line lg:mx-0 lg:h-10 lg:w-px" aria-hidden="true" />;
 
-export default function SearchBar() {
+// `categories` comes from useServiceCategories() in the home page.
+export default function SearchBar({ categories = [] }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { categories } = useServiceCategories();
   const [keyword, setKeyword] = useState('');
   const [category, setCategory] = useState('');
   const [area, setArea] = useState('');

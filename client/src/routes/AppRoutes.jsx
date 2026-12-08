@@ -1,6 +1,5 @@
-// All routes. Pages that are not built yet render ComingSoonPage with their increment,
-// taken from routes/navigation.js so the two lists cannot disagree. Pages that only some
-// roles may use are wrapped in RequireRole (FR-1.5).
+// All routes. Pages that are not built yet (PLANNED_PAGES in navigation.js) show
+// "Coming soon". Pages that only some roles may use are wrapped in RequireRole (FR-1.5).
 import { Navigate, Route, Routes } from 'react-router';
 import AppLayout from '../components/layout/AppLayout.jsx';
 import HomePage from '../pages/public/HomePage.jsx';
@@ -14,7 +13,7 @@ import ResetPasswordPage from '../pages/auth/ResetPasswordPage.jsx';
 import RequireRole from './RequireRole.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { homeForRole } from '../utils/validation.js';
-import { plannedPages } from './navigation.js';
+import { PLANNED_PAGES } from './navigation.js';
 
 // Login and sign-up make no sense when already signed in.
 function GuestOnly({ children }) {
@@ -32,9 +31,10 @@ export default function AppRoutes() {
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
-        {plannedPages().map(({ path, increment, roles }) => {
-          const page = <ComingSoonPage increment={increment} />;
-          return <Route key={path} path={path} element={roles ? <RequireRole roles={roles}>{page}</RequireRole> : page} />;
+        {PLANNED_PAGES.map(({ path, increment, roles }) => {
+          let page = <ComingSoonPage increment={increment} />;
+          if (roles) page = <RequireRole roles={roles}>{page}</RequireRole>;
+          return <Route key={path} path={path} element={page} />;
         })}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

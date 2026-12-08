@@ -8,7 +8,7 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Area | Status |
 |---|---|
 | Project setup (client / server / ai-service) | Done |
-| Increment 1 backend (models, auth, categories, seeds) | Done: 67 server tests passing |
+| Increment 1 backend (models, auth, categories, seeds) | Done: 67 server tests passing; Postman: 39/39 assertions pass (admin folder waits for seeded admin) |
 | Frontend UI build | **Phase 1 (inspection) done.** **Phase 2 (design system + home page) built in code** from Figma direction B |
 | Increments 2–6 backend | Not started |
 | Git | Initialised 2026-12-07, branch `main`. Remote `origin` = github.com/AsaidFARYAD/FYP (public, not pushed yet) |
@@ -91,3 +91,16 @@ Built from the approved direction B after the Figma plan limit was reached (D-25
 **Why there is no map yet:** see D-28. The map (FR-2.5) belongs to Increment 2 search.
 
 **Not done**: account/profile page (FR-1.9, Increment 2); the bell's unread count (notifications, Increment 5).
+
+### Increment 1: Postman API tests and code simplification (2026-12-08)
+**Postman (SDD Table 4.1):** collection `docs/postman/increment-1.postman_collection.json` (22 requests in 7 folders). Run with Newman 6 against the local API: 19 requests, 39 assertions, 0 failed; the 3 admin requests were skipped because no admin is seeded yet. Report: `docs/test-reports/increment-1-postman.md`. The test user the run created was deleted.
+
+**Simplified for readability (same behaviour):**
+- `routes/navigation.js`: the routes for unbuilt pages are now a plain written-out list (`PLANNED_PAGES`) instead of being generated from the navigation links.
+- `context/AuthContext.jsx`: plain functions, no `useCallback`/`useMemo`; the token is read and saved in one place (`api/client.js`: `readToken`, `saveToken`).
+- `hooks/useServiceCategories.js`: no shared cache; the home page loads the categories once and passes them to the search bar and the grid.
+- `api/client.js`: comments explain each step.
+
+**Verified:** client tests 24 passing (adds "every navigation link goes to a built or planned page"); build succeeds; browser check as a shop owner: login lands on `/shop`, reload keeps the session, `/provider` shows "not available", log out clears the token. The test account was deleted.
+
+**Flaky server test found and fixed:** while re-checking the test count, the lockout test (UC-02) failed in 1 of 5 full runs. Cause: `node --test` runs test files at the same time, and when `categories.test.js` finished, its cleanup deleted every test user, including the one `auth.test.js` was still using. Fix: `npm test` and `npm run test:integration` now run the files one at a time (`--test-concurrency=1`). After the fix, 6 full runs in a row passed 67/67 against a local `community_hub_test` database (53 tests run when no test database is set).

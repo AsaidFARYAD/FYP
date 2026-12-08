@@ -2,7 +2,6 @@
 // photo get large photo tiles; the rest are listed as chips, so all 15 are reachable.
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useServiceCategories } from '../../hooks/useServiceCategories.js';
 import { categoryName } from '../../utils/format.js';
 import { buildSearchQuery } from '../../utils/searchQuery.js';
 import Button from '../ui/Button.jsx';
@@ -28,9 +27,9 @@ const TILE_COUNT = 6;
 
 const searchLink = (c) => `/search${buildSearchQuery({ category: c._id })}`;
 
-export default function CategoryGrid() {
+// `state` comes from useServiceCategories() in the home page.
+export default function CategoryGrid({ state }) {
   const { t, i18n } = useTranslation();
-  const state = useServiceCategories();
 
   if (state.status === 'loading') {
     return (

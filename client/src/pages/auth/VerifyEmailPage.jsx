@@ -51,7 +51,7 @@ export default function VerifyEmailPage() {
       .then(() => { if (!cancelled) { setStatus('verified'); refreshUser(); } })
       .catch(() => !cancelled && setStatus('invalid'));
     return () => { cancelled = true; };
-  }, [token, refreshUser]);
+  }, [token]); // refreshUser is left out on purpose: it changes on every render
 
   if (status === 'checking') {
     return <AuthShell title={t('auth.verify.checking')}><p aria-busy="true" className="text-stone">{t('auth.working')}</p></AuthShell>;

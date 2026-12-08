@@ -1,6 +1,5 @@
 // Navigation links for the common navigation bar (UI-1). One bar for everyone; the
 // links change with the role. Page groups follow SDD Figure 4.2 (presentation layer).
-// `increment` says which SDD increment builds the page, for pages not built yet.
 
 export const ROLES = Object.freeze({
   GUEST: 'guest',
@@ -12,34 +11,34 @@ export const ROLES = Object.freeze({
 
 export const NAV_LINKS = Object.freeze({
   guest: [
-    { key: 'search', to: '/search', increment: 2 },
-    { key: 'map', to: '/map', increment: 2 },
-    { key: 'shops', to: '/shops', increment: 5 },
+    { key: 'search', to: '/search' },
+    { key: 'map', to: '/map' },
+    { key: 'shops', to: '/shops' },
     { key: 'becomeProvider', to: '/register?role=provider' },
   ],
   user: [
-    { key: 'search', to: '/search', increment: 2 },
-    { key: 'postJob', to: '/jobs/new', increment: 3 },
-    { key: 'myJobs', to: '/jobs', increment: 3 },
-    { key: 'offers', to: '/offers', increment: 3 },
-    { key: 'reviews', to: '/reviews', increment: 5 },
+    { key: 'search', to: '/search' },
+    { key: 'postJob', to: '/jobs/new' },
+    { key: 'myJobs', to: '/jobs' },
+    { key: 'offers', to: '/offers' },
+    { key: 'reviews', to: '/reviews' },
   ],
   provider: [
-    { key: 'dashboard', to: '/provider', increment: 3 },
-    { key: 'requests', to: '/provider/requests', increment: 3 },
-    { key: 'profile', to: '/provider/profile', increment: 2 },
-    { key: 'verification', to: '/provider/verification', increment: 2 },
+    { key: 'dashboard', to: '/provider' },
+    { key: 'requests', to: '/provider/requests' },
+    { key: 'profile', to: '/provider/profile' },
+    { key: 'verification', to: '/provider/verification' },
   ],
   shop_owner: [
-    { key: 'shopEditor', to: '/shop', increment: 5 },
-    { key: 'catalogue', to: '/shop/catalogue', increment: 5 },
-    { key: 'shopOffers', to: '/shop/promotions', increment: 5 },
+    { key: 'shopEditor', to: '/shop' },
+    { key: 'catalogue', to: '/shop/catalogue' },
+    { key: 'shopOffers', to: '/shop/promotions' },
   ],
   admin: [
-    { key: 'verifications', to: '/admin/verifications', increment: 6 },
-    { key: 'reports', to: '/admin/reports', increment: 6 },
-    { key: 'categories', to: '/admin/categories', increment: 6 },
-    { key: 'aiModel', to: '/admin/ai-model', increment: 6 },
+    { key: 'verifications', to: '/admin/verifications' },
+    { key: 'reports', to: '/admin/reports' },
+    { key: 'categories', to: '/admin/categories' },
+    { key: 'aiModel', to: '/admin/ai-model' },
   ],
 });
 
@@ -47,28 +46,36 @@ export function linksForRole(role) {
   return NAV_LINKS[role] ?? NAV_LINKS.guest;
 }
 
-// Pages reached from buttons rather than the navigation bar, not built yet.
-const OTHER_PLANNED = [
-  { path: '/providers/:id', increment: 2 },
-  { path: '/account', increment: 2, signedIn: true },
-  { path: '/notifications', increment: 5, signedIn: true },
-];
+// Pages that are planned but not built yet. Each one shows "Coming soon (Increment N)".
+// roles: who may open it. null = anyone, including guests.
+const SIGNED_IN = ['user', 'provider', 'shop_owner', 'admin'];
 
-// Every planned (not yet built) page with its increment and who may open it:
-// roles = null means anyone; otherwise the roles whose navigation lists the page.
-export function plannedPages() {
-  const pages = new Map();
-  for (const [role, links] of Object.entries(NAV_LINKS)) {
-    for (const { to, increment } of links) {
-      if (!increment) continue; // already built
-      const path = to.split('?')[0];
-      const page = pages.get(path) ?? { path, increment, roles: [] };
-      if (role === ROLES.GUEST) page.public = true;
-      else page.roles.push(role);
-      pages.set(path, page);
-    }
-  }
-  const signedInRoles = Object.values(ROLES).filter((r) => r !== ROLES.GUEST);
-  for (const p of OTHER_PLANNED) pages.set(p.path, { path: p.path, increment: p.increment, roles: p.signedIn ? signedInRoles : [], public: !p.signedIn });
-  return [...pages.values()].map(({ path, increment, roles, public: open }) => ({ path, increment, roles: open ? null : roles }));
-}
+export const PLANNED_PAGES = Object.freeze([
+  // Public pages
+  { path: '/search', increment: 2, roles: null },
+  { path: '/map', increment: 2, roles: null },
+  { path: '/providers/:id', increment: 2, roles: null },
+  { path: '/shops', increment: 5, roles: null },
+  // Any signed-in member
+  { path: '/account', increment: 2, roles: SIGNED_IN },
+  { path: '/notifications', increment: 5, roles: SIGNED_IN },
+  // User pages
+  { path: '/jobs/new', increment: 3, roles: ['user'] },
+  { path: '/jobs', increment: 3, roles: ['user'] },
+  { path: '/offers', increment: 3, roles: ['user'] },
+  { path: '/reviews', increment: 5, roles: ['user'] },
+  // Provider pages
+  { path: '/provider', increment: 3, roles: ['provider'] },
+  { path: '/provider/requests', increment: 3, roles: ['provider'] },
+  { path: '/provider/profile', increment: 2, roles: ['provider'] },
+  { path: '/provider/verification', increment: 2, roles: ['provider'] },
+  // Shop owner pages
+  { path: '/shop', increment: 5, roles: ['shop_owner'] },
+  { path: '/shop/catalogue', increment: 5, roles: ['shop_owner'] },
+  { path: '/shop/promotions', increment: 5, roles: ['shop_owner'] },
+  // Admin pages
+  { path: '/admin/verifications', increment: 6, roles: ['admin'] },
+  { path: '/admin/reports', increment: 6, roles: ['admin'] },
+  { path: '/admin/categories', increment: 6, roles: ['admin'] },
+  { path: '/admin/ai-model', increment: 6, roles: ['admin'] },
+]);

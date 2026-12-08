@@ -6,11 +6,11 @@ import { useAuth } from '../context/AuthContext.jsx';
 import Button from '../components/ui/Button.jsx';
 
 export default function RequireRole({ roles, children }) {
-  const { status, isSignedIn, role } = useAuth();
+  const { checking, isSignedIn, role } = useAuth();
   const location = useLocation();
   const { t } = useTranslation();
 
-  if (status === 'checking') return <p className="px-5 py-24 text-center text-stone" aria-busy="true">{t('auth.checking')}</p>;
+  if (checking) return <p className="px-5 py-24 text-center text-stone" aria-busy="true">{t('auth.checking')}</p>;
   if (!isSignedIn) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (roles && !roles.includes(role)) {
     return (
