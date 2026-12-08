@@ -33,7 +33,7 @@ async function start(job, userId) {
   });
   if (!moved) throw notAllowed();
   await notify([job.customerId], {
-    type: NOTIFICATION_TYPE.JOB_STATUS, title: 'Work started', message: 'The provider has started your job.', link: jobLink(job),
+    type: NOTIFICATION_TYPE.JOB_STARTED, title: 'Work started', message: 'The provider has started your job.', link: jobLink(job),
   });
 }
 
@@ -47,7 +47,7 @@ async function complete(job, userId, finalPrice) {
   });
   if (!moved) throw notAllowed();
   await notify([job.customerId], {
-    type: NOTIFICATION_TYPE.JOB_STATUS,
+    type: NOTIFICATION_TYPE.JOB_COMPLETED,
     title: 'Job completed',
     message: `The provider marked the job done (Rs ${finalPrice}). Please confirm.`,
     link: jobLink(job),
@@ -69,7 +69,7 @@ export async function confirmCompletion(jobId, { by, extra = {} } = {}) {
   if (!job) return false;
   await countCompletedJob(job.assignedProviderId);
   await notify([job.assignedProviderId], {
-    type: NOTIFICATION_TYPE.JOB_STATUS, title: 'Job confirmed', message: 'The job was confirmed as completed.', link: jobLink(job, true),
+    type: NOTIFICATION_TYPE.JOB_CONFIRMED, title: 'Job confirmed', message: 'The job was confirmed as completed.', link: jobLink(job, true),
   });
   return true;
 }

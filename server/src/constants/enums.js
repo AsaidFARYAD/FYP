@@ -109,7 +109,9 @@ export const NOTIFICATION_TYPE = Object.freeze({
   DIRECT_DECLINED: 'direct_declined',
   DIRECT_TIMED_OUT: 'direct_timed_out',
   DIRECT_WITHDRAWN: 'direct_withdrawn',
-  JOB_STATUS: 'job_status', // started, completed, confirmed
+  JOB_STARTED: 'job_started',
+  JOB_COMPLETED: 'job_completed', // the customer is asked to confirm
+  JOB_CONFIRMED: 'job_confirmed', // by the customer, or automatically after 48 h
   JOB_CANCELLED: 'job_cancelled',
   JOB_EXPIRED: 'job_expired',
 });

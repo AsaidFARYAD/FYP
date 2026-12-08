@@ -61,7 +61,7 @@ export function JobDetails({ job }) {
         <JobStatusBadge status={job.status} />
         {job.visibility === 'direct' && <Badge>{t('jobs.directJob')}</Badge>}
       </div>
-      <p className="whitespace-pre-line text-base leading-relaxed text-ink/90">{job.description}</p>
+      <p dir="auto" className="whitespace-pre-line text-base leading-relaxed text-ink/90">{job.description}</p>
       {job.photos.length > 0 && (
         <ul className="grid grid-cols-3 gap-3 sm:max-w-xl">
           {job.photos.map((url) => <li key={url}><a href={url} target="_blank" rel="noreferrer"><img src={url} alt={t('jobs.photo')} className="aspect-square w-full rounded-md object-cover" /></a></li>)}
@@ -72,8 +72,8 @@ export function JobDetails({ job }) {
         {job.preferredAt && <Fact label={t('jobs.preferredAt')}><span className="ltr-nums">{formatDateTime(job.preferredAt)}</span></Fact>}
         {job.distanceKm != null && <Fact label={t('jobs.distance')}><span className="ltr-nums">{formatDistance(job.distanceKm)}</span></Fact>}
         {job.address && <Fact label={t('jobs.address')}>{job.address}</Fact>}
-        {job.customer?.area && !job.isOwner && <Fact label={t('jobs.area')}>{job.customer.area}</Fact>}
-        {job.finalPrice != null && <Fact label={t('jobs.finalPrice')}><span className="ltr-nums">{formatPrice(job.finalPrice)}</span></Fact>}
+        {job.customer?.area && !job.isOwner && !job.address && <Fact label={t('jobs.area')}>{job.customer.area}</Fact>}
+        {job.finalPrice != null && <Fact label={t('jobs.agreedPrice')}><span className="ltr-nums">{formatPrice(job.finalPrice)}</span></Fact>}
         {job.status === 'Open' && job.expiresAt && <Fact label={t('jobs.expiresAt')}><span className="ltr-nums">{formatDateTime(job.expiresAt)}</span></Fact>}
       </dl>
     </section>
@@ -120,7 +120,7 @@ export function StatusHistory({ history }) {
         {history.map((h, i) => (
           <li key={i} className="flex flex-col">
             <span className="font-semibold text-ink">{t(`jobs.status.${h.status}`)} · <span className="font-normal text-stone">{t(`jobs.by.${h.by}`)}</span></span>
-            <span className="ltr-nums text-sm text-stone">{formatDateTime(h.at)}</span>
+            <span className="ltr-nums self-start text-sm text-stone">{formatDateTime(h.at)}</span>
             {h.reason && <span className="text-sm text-ink/80">{SYSTEM_REASONS[h.reason] ? t(`jobs.reasons.${SYSTEM_REASONS[h.reason]}`) : h.reason}</span>}
           </li>
         ))}

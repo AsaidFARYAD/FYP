@@ -11,16 +11,17 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Design (direction B "Trusted Local") | Done: chosen in Figma, built in code after the Figma plan limit (D-24 to D-26) |
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
-| Increment 3: Jobs and offers | Backend built and tested. **Pages built, browser check only partly done.** Next: finish the browser check, then Postman |
+| Increment 3: Jobs and offers | Backend and pages built, tested and checked in the browser. Next: Postman |
 | Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
 | Increments 5–6 | Not started |
 | Tests (2026-12-08) | Server 115/115 with the test database (57 without it); client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 pages (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 browser check and fixes (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-08 | Increment 3 pages: post job, my jobs, job page, provider dashboard and work, notifications |
+| latest | 2026-12-08 | Increment 3 browser check: fixes for notifications, prices, history layout |
+| `3f419ce` | 2026-12-08 | Increment 3 pages: post job, my jobs, job page, provider dashboard and work, notifications |
 | `2b08484` | 2026-12-08 | Increment 3 backend: jobs, offers, hiring, direct requests, status, notifications, scheduler |
 | `03d4304` | 2026-12-08 | Increment 3 decisions D-37 to D-46 |
 | `b723ebb` | 2026-12-08 | Increment 2 Postman tests (collection, test files, report) |
@@ -280,4 +281,37 @@ New API, all inside the endpoints of SDD Table 4.2 (details in D-47, D-48):
     - As a customer: the empty form shows every error message; posting a job with a map point, address and budget works; the job page shows the details and the history.
     - As a verified provider: the dashboard shows the job 100 m away, and the bell shows 1 unread notification.
     - The test accounts and their data were deleted afterwards.
-  - **Not yet checked in the browser:** sending an offer, accepting it, start/complete/confirm, cancel, direct request pages, the notifications page, and Urdu RTL layout.
+  - The rest was checked the same day (next section).
+
+### Increment 3: Browser check finished (2026-12-08)
+Done with three throwaway accounts (a customer and two verified providers), deleted afterwards. All flows worked:
+- **Offer flow:**
+  - Provider: offer form errors, offer sent and then editable.
+  - Customer: two offers compared, accept shows the confirmation text, phone numbers shared both ways, the other offer closed.
+  - Provider: start, the final price is required, complete.
+  - Customer: opens the notification, confirms.
+  - The history is correct throughout.
+- **Direct requests:**
+  - Request sent from the provider page.
+  - The chosen provider sees it in "My work" and declines.
+  - The customer sees "no provider asked" and sends the same job to the second provider from their page.
+  - That provider accepts (history: "Direct request accepted").
+  - The provider cancels with the reliability warning; a reason is required.
+  - Another direct job made public.
+- **Urdu:** right-to-left layout and translations on the job page.
+
+**Fixed after the check:**
+- (1) "A job's status has changed" told too little: it is now three types, started, completed (asks to confirm) and confirmed.
+- (2) The offer list kept old job counts after confirming; it now reloads.
+- (3) "Final price (Rs.) / Rs. 950" said Rs. twice; the label is now "Final price".
+- (4) The area was shown next to the full address; it is now hidden when the address is known.
+- (5) In Urdu, the history dates were pushed to the left; they now sit under their entry.
+- (6) Typed descriptions and offer messages follow their own text direction.
+
+After the fixes:
+- Server tests 115/115 with the test database.
+- Client tests 29/29.
+- The build succeeds.
+- The fixes were seen working in the browser.
+
+**Not reproduced:** once, a page reload showed the login page. It happened while the API restarted after a code change. Later reloads kept the session.

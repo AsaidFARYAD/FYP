@@ -44,7 +44,7 @@ function OfferRow({ offer, canAccept, busy, onAccept }) {
         <li className="ltr-nums">{t('offers.completedJobs', { count: p.completedJobs })}</li>
         {p.reliability != null && <li className="ltr-nums">{t('offers.reliability', { percent: Math.round(p.reliability * 100) })}</li>}
       </ul>
-      {offer.message && <p className="text-[15px] text-ink/90">“{offer.message}”</p>}
+      {offer.message && <p dir="auto" className="text-[15px] text-ink/90">{offer.message}</p>}
       {offer.status !== 'pending' && <p className="text-sm font-semibold text-stone">{t(`offers.status.${offer.status}`)}</p>}
       {canAccept && offer.status === 'pending' && (
         <Button className="self-start" disabled={busy} onClick={() => onAccept(offer)}>{t('offers.accept')}</Button>
@@ -55,7 +55,7 @@ function OfferRow({ offer, canAccept, busy, onAccept }) {
 
 function OffersSection({ job, onHired }) {
   const { t } = useTranslation();
-  const { status, data: offers, reload } = useLoad(() => fetchOffers(job.id), [job.id, job.status]);
+  const { status, data: offers, reload } = useLoad(() => fetchOffers(job.id), [job.id, job.status, job.confirmedAt]); // reload after hiring and confirming, so counts are current
   const [sort, setSort] = useState('price');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);

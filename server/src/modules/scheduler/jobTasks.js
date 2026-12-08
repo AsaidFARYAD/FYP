@@ -52,7 +52,7 @@ export async function autoConfirmJobs(now = new Date()) {
     if (!(await confirmCompletion(job._id, { extra: { completedAt: { $lte: cutoff } } }))) continue;
     changed += 1;
     await notify([job.customerId], {
-      type: NOTIFICATION_TYPE.JOB_STATUS,
+      type: NOTIFICATION_TYPE.JOB_CONFIRMED,
       title: 'Job confirmed',
       message: 'Your completed job was confirmed automatically after 48 hours.',
       link: `/jobs/${job._id}`,

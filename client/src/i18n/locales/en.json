@@ -416,7 +416,8 @@
     "confirm": "Confirm completion",
     "confirmed": "Thank you. The job is confirmed as completed.",
     "missing": "This job could not be found",
-    "actionFailed": "That did not work. Please reload the page and try again."
+    "actionFailed": "That did not work. Please reload the page and try again.",
+    "agreedPrice": "Final price"
   },
   "postJob": {
     "title": "Post a job",
@@ -581,9 +582,11 @@
       "direct_declined": "The provider declined your job request",
       "direct_timed_out": "A job request ended without an answer",
       "direct_withdrawn": "The customer withdrew a job request",
-      "job_status": "A job's status has changed",
       "job_cancelled": "A job was cancelled",
-      "job_expired": "Your job expired: no one was hired within 7 days"
+      "job_expired": "Your job expired: no one was hired within 7 days",
+      "job_started": "The provider has started your job",
+      "job_completed": "The provider finished your job: please confirm",
+      "job_confirmed": "A job was confirmed as completed"
     }
   }
 }
