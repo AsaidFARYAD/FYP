@@ -16,6 +16,8 @@ import {
 } from './modules/categories/categories.routes.js';
 import { createProvidersRouter } from './modules/providers/providers.routes.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
+import { createJobsRouter, createOffersRouter } from './modules/jobs/jobs.routes.js';
+import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
 
 export function createApp() {
   const app = express();
@@ -40,6 +42,9 @@ export function createApp() {
   app.use('/api/categories', createCategoriesRouter());
   app.use('/api/providers', createProvidersRouter());
   app.use('/api/search', createSearchRouter());
+  app.use('/api/jobs', createJobsRouter());
+  app.use('/api/offers', createOffersRouter());
+  app.use('/api/notifications', createNotificationsRouter());
   app.use('/api/admin/categories', createAdminCategoriesRouter());
 
   app.use(notFound);

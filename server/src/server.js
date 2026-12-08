@@ -2,6 +2,7 @@
 import { createApp } from './app.js';
 import { env, assertRequiredEnv } from './config/env.js';
 import { connectDatabase } from './database/connect.js';
+import { startScheduler } from './modules/scheduler/scheduler.js';
 
 async function start() {
   assertRequiredEnv();
@@ -15,6 +16,7 @@ async function start() {
   app.listen(env.port, () => {
     console.log(`API listening on http://localhost:${env.port}`);
   });
+  startScheduler(); // job expiry, auto-confirm and direct request time-out
 }
 
 start().catch((err) => {

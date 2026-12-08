@@ -4,6 +4,9 @@
 // Nothing is written to disk here: the service saves files only after all checks pass.
 //
 //   router.post('/me/photo', imageUpload([{ name: 'photo', maxCount: 1 }]), handler)
+//
+// Forms that send text fields together with the images (posting a job) pass
+// { textFields: n }; the text then arrives in req.body as strings.
 import multer from 'multer';
 import { ApiError } from '../utils/ApiError.js';
 import { MAX_IMAGE_BYTES, IMAGE_TYPES } from '../constants/uploads.js';
@@ -12,12 +15,13 @@ const MULTER_MESSAGES = {
   LIMIT_FILE_SIZE: 'Each image must be at most 2 MB.',
   LIMIT_FILE_COUNT: 'Too many files.',
   LIMIT_UNEXPECTED_FILE: 'Too many files, or an unexpected file field.',
+  LIMIT_FIELD_COUNT: 'Too many form fields.',
 };
 
-export function imageUpload(fields) {
+export function imageUpload(fields, { textFields = 0 } = {}) {
   const parse = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: MAX_IMAGE_BYTES, files: fields.reduce((n, f) => n + f.maxCount, 0), fields: 0 },
+    limits: { fileSize: MAX_IMAGE_BYTES, files: fields.reduce((n, f) => n + f.maxCount, 0), fields: textFields },
   }).fields(fields);
 
   return (req, res, next) => {

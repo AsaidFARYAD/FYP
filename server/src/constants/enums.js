@@ -97,3 +97,19 @@ export const PHONE_REGEX = /^03\d{9}$/; // 03XXXXXXXXX, 11 digits
 export const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/; // >= 8 chars, letters and digits
 
 export const values = (enumObject) => Object.values(enumObject);
+
+// notifications.type (FR-8.1, D-37). The client picks the wording from this type.
+export const NOTIFICATION_TYPE = Object.freeze({
+  JOB_MATCH: 'job_match', // a new public job matches the provider
+  OFFER_RECEIVED: 'offer_received',
+  OFFER_ACCEPTED: 'offer_accepted',
+  OFFER_REJECTED: 'offer_rejected', // another offer was accepted, or the job closed
+  DIRECT_REQUEST: 'direct_request',
+  DIRECT_ACCEPTED: 'direct_accepted',
+  DIRECT_DECLINED: 'direct_declined',
+  DIRECT_TIMED_OUT: 'direct_timed_out',
+  DIRECT_WITHDRAWN: 'direct_withdrawn',
+  JOB_STATUS: 'job_status', // started, completed, confirmed
+  JOB_CANCELLED: 'job_cancelled',
+  JOB_EXPIRED: 'job_expired',
+});

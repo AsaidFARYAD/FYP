@@ -6,7 +6,9 @@
 //   npm test
 import './setupEnv.js';
 import mongoose from 'mongoose';
-import { User, Category, AdminLog, ProviderProfile } from '../../src/models/index.js';
+import {
+  User, Category, AdminLog, ProviderProfile, JobRequest, Offer, Notification,
+} from '../../src/models/index.js';
 
 const uri = process.env.TEST_MONGODB_URI ?? '';
 const dbName = (() => {
@@ -40,13 +42,20 @@ export function uniqueUser(overrides = {}) {
 
 export async function connectTestDb() {
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
-  await Promise.all([User.syncIndexes(), Category.syncIndexes(), ProviderProfile.syncIndexes()]);
+  await Promise.all([
+    User.syncIndexes(), Category.syncIndexes(), ProviderProfile.syncIndexes(),
+    JobRequest.syncIndexes(), Offer.syncIndexes(), Notification.syncIndexes(),
+  ]);
 }
 
 export async function cleanupAndDisconnect() {
   const users = await User.find({ email: new RegExp(`@${TEST_EMAIL_DOMAIN.replace(/\./g, '\\.')}$`) }).select('_id');
   const ids = users.map((u) => u._id);
   await AdminLog.deleteMany({ adminId: { $in: ids } });
+  const jobIds = await JobRequest.find({ customerId: { $in: ids } }).distinct('_id');
+  await Offer.deleteMany({ $or: [{ jobId: { $in: jobIds } }, { providerId: { $in: ids } }] });
+  await JobRequest.deleteMany({ _id: { $in: jobIds } });
+  await Notification.deleteMany({ userId: { $in: ids } });
   await ProviderProfile.deleteMany({ userId: { $in: ids } });
   await User.deleteMany({ _id: { $in: ids } });
   await Category.deleteMany({ name: new RegExp(`^${TEST_CATEGORY_PREFIX}`) });

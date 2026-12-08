@@ -11,16 +11,18 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Design (direction B "Trusted Local") | Done: chosen in Figma, built in code after the Figma plan limit (D-24 to D-26) |
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
-| Increment 3: Jobs and offers | **Started.** Open questions answered (D-37 to D-46). Next: backend |
+| Increment 3: Jobs and offers | **Backend built and tested** (jobs, offers, hiring, direct requests, status changes, notifications, scheduler). Next: pages, then Postman |
 | Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
 | Increments 5–6 | Not started |
-| Tests (2026-12-08) | Server 89/89 with the test database (53 without it); client 24/24; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 2 Postman tests (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Tests (2026-12-08) | Server 115/115 with the test database (57 without it); client 24/24; production build succeeds |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 backend (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-08 | Increment 2 Postman tests (collection, test files, report) with this process log |
+| latest | 2026-12-08 | Increment 3 backend: jobs, offers, hiring, direct requests, status, notifications, scheduler |
+| `03d4304` | 2026-12-08 | Increment 3 decisions D-37 to D-46 |
+| `b723ebb` | 2026-12-08 | Increment 2 Postman tests (collection, test files, report) |
 | `4e29c9d` | 2026-12-08 | Process log: status overview and commit list |
 | `16073de` | 2026-12-08 | Increment 2 pages: search with map, provider profile, account |
 | `4a8ca7f` | 2026-12-08 | Increment 2 backend: provider profile, photos, CNIC upload, account, search |
@@ -222,3 +224,35 @@ The open questions O-6 to O-9 were answered, and two more gaps were found while 
 - **Where direct requests start (D-46):** the provider's profile page; recommendations come in Increment 4.
 
 **Plan:** (1) backend: jobs, offers, hiring, direct requests, status changes, notifications, scheduler, dev verify script, with server tests; (2) pages: post job, my jobs, job details and offers, provider dashboard, notification bell; (3) Postman.
+
+### Increment 3: Backend (2026-12-08)
+New API, all inside the endpoints of SDD Table 4.2 (details in D-47, D-48):
+
+| Endpoint | Who | What |
+|---|---|---|
+| `POST /api/jobs` | user (email verified) | Post a job: service, description, map point, address, preferred time, budget, up to 3 photos, public or direct (FR-3.1). Expires after 7 days (BR-5). A public job notifies matching verified providers |
+| `GET /api/jobs` | user / provider | User: own jobs with offer counts (FR-3.8). Provider: direct requests, sent offers, hired jobs (FR-4.2) |
+| `GET /api/jobs/matching` | provider | Open public jobs in the provider's services and radius, newest first, with distance (FR-4.1) |
+| `GET /api/jobs/:id` | parties, providers | One job. Address, history and phone only for the parties; phone only after hiring (FR-3.5, FR-3.6) |
+| `POST`/`GET /api/jobs/:id/offers` | provider / owner | Send or edit one offer (BR-7), verified providers only (BR-1); the owner compares price, time, rating, reliability, distance (FR-3.3) |
+| `PATCH /api/offers/:id/accept` | owner | Hire: job becomes Assigned, other offers closed, providers notified (FR-3.4) |
+| `POST`/`PATCH /api/jobs/:id/direct-request` | user / provider | Ask one provider; accept, decline, or make the job public (FR-3.4, D-39, D-40) |
+| `PATCH /api/jobs/:id/status` | parties | Start, complete with final price, confirm, cancel with reason (FR-3.5, FR-3.7, FR-4.3) |
+| `GET`/`PATCH /api/notifications` | member | List with unread count, mark one or all read (FR-8.1, D-37) |
+
+**How it is built:**
+- `server/src/modules/jobs/`: one service per topic (`jobs`, `offers`, `directRequests`, `jobStatus`) and `jobRules.js`, which holds the state machine of Figure 4.15.
+- Every status change is one conditional update that only succeeds from the expected status. If two people act at the same moment, only one wins and the other gets 409 (D-41).
+- Ownership checks are in `server/src/policies/jobPolicy.js`.
+- The scheduler (`server/src/modules/scheduler/`) runs every 5 minutes inside the API (D-45): it expires jobs after 7 days, auto-confirms completed jobs after 48 hours and ends direct requests after 2 hours.
+- Reliability counters follow D-44.
+- New field `jobRequests.directRequestedAt` (D-42).
+- `imageUpload` can now accept text fields alongside photos.
+- Development-only script: `npm run dev:verify-provider -- <email>` (D-38). It refuses to run in production.
+
+**Verified:**
+- New `tests/integration/jobs.test.js` (22 tests): role and email checks, field errors, photos (at most 3), notifications only to verified providers in range, matching list, private fields hidden before hiring, the offer rules (BR-1, BR-7), hiring and the 409 when a second offer is accepted, phone sharing, every status move and wrong-party and wrong-order attempts, cancellation and reliability, direct requests (decline, make public, accept without an offer, one at a time), and the three scheduler tasks, each run twice to show the second run changes nothing.
+- New `tests/unit/jobRules.test.js` (4 tests): the allowed and refused state moves, and the distance helper.
+- Full server suite: 115/115 with the test database, 57/57 without it. The test database is empty afterwards. The real API starts and connects to MongoDB with the scheduler on.
+
+**Not built yet:** the pages (next), the Postman collection, and the "recommended providers" step of a direct request (Increment 4, D-46).

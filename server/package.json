@@ -18,6 +18,7 @@
     "seed:admin": "node --env-file=.env scripts/seedAdmin.js",
     "seed:settings": "node --env-file=.env scripts/seedSettings.js",
     "seed:categories": "node --env-file=.env scripts/seedCategories.js",
+    "dev:verify-provider": "node --env-file=.env scripts/devVerifyProvider.js",
     "db:sync": "node --env-file=.env scripts/syncIndexes.js"
   },
   "dependencies": {

@@ -43,6 +43,7 @@ const jobRequestSchema = new mongoose.Schema(
     budgetMax: { type: Number, min: 0 },
     visibility: { type: String, enum: values(JOB_VISIBILITY), default: JOB_VISIBILITY.PUBLIC },
     directProviderId: { type: ObjectId, ref: 'User' },
+    directRequestedAt: { type: Date }, // when the direct request was sent; 2-hour timeout (UC-08, D-42)
     status: { type: String, enum: values(JOB_STATUS), default: JOB_STATUS.OPEN },
     assignedProviderId: { type: ObjectId, ref: 'User' },
     acceptedOfferId: { type: ObjectId, ref: 'Offer' },
