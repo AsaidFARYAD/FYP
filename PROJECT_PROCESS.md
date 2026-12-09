@@ -427,6 +427,6 @@ The team answered the open questions (all with the recommended option):
 | Messages (FR-8.3) | `/api/jobs/:id/messages`: only the customer and the hired provider; sending while Assigned, In Progress or Completed; unread count on the job page |
 | Monthly summary (FR-4.5) | `GET /api/providers/me/summary`: this month's confirmed jobs, this month's reviews, reliability (D-64) |
 
-**Tests:** server 160/160 with the test database (66 without it). New: `tests/unit/increment5-rules.test.js` (8: open/closed, abusive words, month range) and `tests/integration/increment5.test.js` (24). The test database was empty afterwards. The unit tests caught one bug before commit: the abusive-word pattern was written with a broken ``, so nothing matched; fixed.
+**Tests:** server 160/160 with the test database (66 without it). New: `tests/unit/increment5-rules.test.js` (8: open/closed, abusive words, month range) and `tests/integration/increment5.test.js` (24). The test database was empty afterwards. The unit tests caught one bug before commit: the abusive-word pattern was written with a broken word-boundary pattern, so nothing matched; fixed.
 
 **Not yet done:** pages for shops, reviews, reports, messages and the summary; Postman collection; browser check; `dev:postman-accounts remove` does not yet delete shops and reviews (needed before the Increment 5 Postman run).
