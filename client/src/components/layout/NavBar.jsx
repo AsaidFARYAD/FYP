@@ -30,9 +30,9 @@ export default function NavBar({ role = ROLES.GUEST, unread = 0 }) {
         <Logo />
 
         <nav aria-label={t('nav.main')} className="hidden xl:block">
-          <ul className="flex items-center gap-8">
+          <ul className={`flex items-center ${links.length > 5 ? 'gap-5' : 'gap-8'}`}>
             {links.map((l) => (
-              <li key={l.key}><NavLink to={l.to} className={linkClass}>{t(`nav.${l.key}`)}</NavLink></li>
+              <li key={l.key}><NavLink to={l.to} end={l.end} className={linkClass}>{t(`nav.${l.key}`)}</NavLink></li>
             ))}
           </ul>
         </nav>
@@ -76,7 +76,7 @@ export default function NavBar({ role = ROLES.GUEST, unread = 0 }) {
             <ul className="flex flex-col">
               {links.map((l) => (
                 <li key={l.key}>
-                  <NavLink to={l.to} className={({ isActive }) => `flex min-h-12 items-center border-b border-line text-base font-semibold ${isActive ? 'text-forest' : 'text-ink'}`}>
+                  <NavLink to={l.to} end={l.end} className={({ isActive }) => `flex min-h-12 items-center border-b border-line text-base font-semibold ${isActive ? 'text-forest' : 'text-ink'}`}>
                     {t(`nav.${l.key}`)}
                   </NavLink>
                 </li>

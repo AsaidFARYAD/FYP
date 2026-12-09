@@ -33,7 +33,9 @@
     "reports": "Reports",
     "categories": "Categories",
     "aiModel": "AI model",
-    "logout": "Log out"
+    "logout": "Log out",
+    "shopApprovals": "Shop approvals",
+    "members": "Members"
   },
   "home": {
     "eyebrow": "Local services · Vehari",
@@ -417,7 +419,8 @@
     "confirmed": "Thank you. The job is confirmed as completed.",
     "missing": "This job could not be found",
     "actionFailed": "That did not work. Please reload the page and try again.",
-    "agreedPrice": "Final price"
+    "agreedPrice": "Final price",
+    "hiddenByAdmin": "This job was hidden by the administrator. Providers cannot see it or send offers."
   },
   "postJob": {
     "title": "Post a job",
@@ -588,7 +591,11 @@
       "job_completed": "The provider finished your job: please confirm",
       "job_confirmed": "A job was confirmed as completed",
       "review_received": "You received a new review",
-      "review_replied": "Your review received a reply"
+      "review_replied": "Your review received a reply",
+      "verification_result": "The administrator decided on your verification",
+      "shop_result": "The administrator decided on your shop",
+      "account_warning": "You received a warning from the administrator",
+      "party_suspended": "An account on one of your jobs is no longer active"
     }
   },
   "suggest": {
@@ -825,5 +832,232 @@
     "rating": "Rating this month",
     "reliability": "Reliability",
     "note": "Reliability counts all your jobs: {{completed}} completed out of {{accepted}} accepted."
+  },
+  "admin": {
+    "pageOf": "Page {{page}} of {{pages}}",
+    "filterStatus": "Status",
+    "reason": "Reason",
+    "optional": "(optional)",
+    "reasonHint": "Saved in the action log. A note to a member is sent to them.",
+    "confirm": "Confirm: {{action}}",
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "suspend": "Suspend",
+      "restore": "Restore",
+      "dismiss": "Dismiss",
+      "hide": "Hide content",
+      "warn": "Warn",
+      "block": "Block",
+      "reinstate": "Reinstate"
+    },
+    "errors": {
+      "reasonRequired": "Please write a short reason.",
+      "reasonLength": "The reason must be 3 to 500 characters.",
+      "fraction": "Enter a number from 0 to 1.",
+      "weightsSum": "The five weights must add up to 1.",
+      "whole": "Enter a whole number inside the range.",
+      "conflict": "This was already changed. Reload the page and try again."
+    },
+    "dashboard": {
+      "title": "Administration",
+      "text": "Queues that wait for you, and how the community is doing.",
+      "queues": {
+        "verifications": "Providers waiting for verification",
+        "shops": "Shops waiting for approval",
+        "reports": "Open reports"
+      },
+      "members": "Members",
+      "total": "Total",
+      "activeShops": "Active shops (approved, owner active): {{count}}",
+      "jobsByCategory": "Jobs by service (all jobs: {{count}})",
+      "jobsByArea": "Jobs by area",
+      "areaText": "The customer's area from registration.",
+      "jobsByStatus": "Jobs by status",
+      "noJobs": "No jobs yet.",
+      "topProviders": "Top-rated providers",
+      "noRated": "No provider has a review yet.",
+      "rating": "{{avg}} ★ ({{count}}) · {{jobs}} jobs"
+    },
+    "verifications": {
+      "title": "Provider verification",
+      "text": "Check the CNIC pictures against the provider's details, then approve or reject with a note.",
+      "none": "No provider is waiting for verification.",
+      "sent": "Sent on {{date}}",
+      "experience": "{{years}} years of experience",
+      "emailNotVerified": "This provider has not verified their email yet.",
+      "showCnic": "Show CNIC pictures",
+      "cnicFailed": "The pictures could not be loaded.",
+      "front": "CNIC front",
+      "back": "CNIC back",
+      "note": "Note for the provider",
+      "approved": "{{name}} is now verified.",
+      "rejected": "{{name}} was told what to fix."
+    },
+    "shops": {
+      "title": "Shop approval",
+      "text": "New and edited shops wait here. An approved shop can be suspended, which hides it from the public.",
+      "none": "No shops with this status.",
+      "owner": "Owner: {{name}}",
+      "closed": "closed",
+      "openMap": "Open the location on the map",
+      "note": "Note to the owner: {{note}}",
+      "noteLabel": "Note for the owner",
+      "changed": "Last changed {{date}}",
+      "done": {
+        "approve": "{{name}} is approved and public.",
+        "reject": "{{name}} was sent back to the owner.",
+        "suspend": "{{name}} is suspended and hidden.",
+        "restore": "{{name}} is public again."
+      }
+    },
+    "reports": {
+      "title": "Reports",
+      "text": "Dismiss a report, or uphold it: hide the content, or warn, suspend or block the owner. Three upheld reports in 30 days suspend an account automatically.",
+      "status": {
+        "open": "Open",
+        "upheld": "Upheld",
+        "dismissed": "Dismissed"
+      },
+      "types": {
+        "review": "Review",
+        "profile": "Provider profile",
+        "shop": "Shop",
+        "job": "Job"
+      },
+      "none": "No reports here.",
+      "by": "Reported by {{name}} on {{date}}",
+      "gone": "The reported content no longer exists.",
+      "hidden": "Hidden",
+      "owner": "Owner: {{name}} ({{role}}, {{status}})",
+      "upheldCount": "Upheld reports in the last 30 days: {{count}} of {{threshold}}",
+      "autoSuspended": "Report upheld. {{name}} reached the limit and was suspended automatically.",
+      "restored": "The content is visible again.",
+      "done": {
+        "dismiss": "Report dismissed.",
+        "hide": "Report upheld and the content hidden.",
+        "warn": "Report upheld and {{name}} warned.",
+        "suspend": "Report upheld and {{name}} suspended.",
+        "block": "Report upheld and {{name}} blocked."
+      }
+    },
+    "users": {
+      "title": "Members",
+      "text": "Find a member, then warn, suspend, block or reinstate the account. Suspending or blocking ends their sessions.",
+      "search": "Name, email or phone",
+      "role": "Role",
+      "find": "Find",
+      "found": "Members found: {{count}}",
+      "none": "No member matches.",
+      "joined": "Joined {{date}}",
+      "emailNotVerified": "email not verified",
+      "status": {
+        "active": "Active",
+        "suspended": "Suspended",
+        "blocked": "Blocked"
+      },
+      "done": {
+        "warn": "{{name}} was warned.",
+        "suspend": "{{name}} is suspended.",
+        "block": "{{name}} is blocked.",
+        "reinstate": "{{name}} is active again."
+      }
+    },
+    "categories": {
+      "title": "Categories",
+      "text": "Categories are never deleted. Deactivate one to hide it from new choices, or merge it into another of the same type.",
+      "type": "Category type",
+      "types": {
+        "service": "Services",
+        "shop": "Shop types"
+      },
+      "addTitle": "Add to {{type}}",
+      "name": "Name (English)",
+      "nameUrdu": "Name (Urdu)",
+      "nameRequired": "Please enter a name.",
+      "add": "Add",
+      "added": "Category added.",
+      "exists": "A category with this name already exists.",
+      "active": "Active",
+      "inactive": "Inactive",
+      "edit": "Edit",
+      "saved": "Category saved.",
+      "deactivate": "Deactivate",
+      "activate": "Activate",
+      "deactivated": "Category deactivated.",
+      "activated": "Category activated.",
+      "merge": "Merge",
+      "mergeText": "Every job, provider, shop and training sample of {{name}} will move to the chosen category, and {{name}} will be deactivated. This cannot be undone.",
+      "mergeTarget": "Merge into",
+      "choose": "Choose a category",
+      "chooseTarget": "Choose the category to merge into.",
+      "mergeConfirm": "Merge categories",
+      "merged": "{{from}} was merged into {{into}}.",
+      "mergedInto": "Merged into {{name}}"
+    },
+    "model": {
+      "title": "AI model",
+      "text": "The model suggests a service from the job text. Retrain it when new job texts have been collected.",
+      "retrainTitle": "Retrain",
+      "retrainText": "The AI service trains on 80% of the data and tests on the other 20%. The new model is used only if it is more accurate than the current one.",
+      "samples": "Job texts stored from posted jobs: {{count}}",
+      "source": {
+        "user": "from users",
+        "seed": "seeded"
+      },
+      "devSample": "Until the collected dataset is added, training uses the developer's small sample. These numbers only show that training works; they are not the final evaluation.",
+      "retrain": "Retrain the model",
+      "training": "Training… this can take a minute",
+      "aiDown": "The AI service is not reachable. Start it and try again.",
+      "activated": "New model {{version}} is better and is now in use.",
+      "notBetter": "New model {{version}} is not more accurate, so the current model stays in use.",
+      "compare": "Accuracy: new {{newAcc}}, current {{oldAcc}} · {{count}} texts",
+      "skipped": "Left out (fewer than 2 texts): {{names}}",
+      "versions": "Model versions",
+      "targets": "Targets: accuracy at least 80% and macro F1 at least 0.75 (AI-1); right service in the top 3 at least 95% (AI-2).",
+      "noVersions": "No version is recorded yet. The first retraining records the current model too.",
+      "version": "Version",
+      "accuracy": "Accuracy",
+      "macroF1": "Macro F1",
+      "top3": "Top 3",
+      "sampleCount": "Texts",
+      "trainedAt": "Trained",
+      "active": "In use"
+    },
+    "settings": {
+      "title": "Settings",
+      "text": "Business rules and matching weights. Changes apply at once and are written to the action log.",
+      "weightsTitle": "Matching weights",
+      "weightsText": "How much each factor counts when providers are ranked. The five weights must add up to 1.",
+      "weights": {
+        "w1": "Skill match",
+        "w2": "Distance",
+        "w3": "Rating",
+        "w4": "Reliability",
+        "w5": "Availability"
+      },
+      "sum": "Sum: {{sum}}",
+      "thresholdHint": "Below this confidence the user chooses from the top three suggestions.",
+      "rulesTitle": "Business rules",
+      "fields": {
+        "confidenceThreshold": "AI confidence threshold",
+        "defaultRadiusKm": "Default search radius (km)",
+        "dMaxKm": "Largest distance in the score (km)",
+        "jobExpiryDays": "Open job expires after (days)",
+        "autoConfirmHours": "Auto-confirm after (hours)",
+        "reviewWindowDays": "Review window (days)",
+        "directTimeoutHours": "Direct request time-out (hours)",
+        "reportThreshold": "Upheld reports that suspend",
+        "reportWindowDays": "Report window (days)"
+      },
+      "range": "{{min}} to {{max}}",
+      "save": "Save settings",
+      "saved": "Settings saved."
+    },
+    "log": {
+      "title": "Action log",
+      "text": "Every administrator action with its time and reason (FR-9.6).",
+      "none": "No actions yet."
+    }
   }
 }

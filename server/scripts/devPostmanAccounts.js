@@ -63,6 +63,8 @@ async function removeAccounts() {
   await Notification.deleteMany({ userId: { $in: ids } });
   await ProviderProfile.deleteMany({ userId: { $in: ids } });
   await User.deleteMany({ _id: { $in: ids } });
+  // The Increment 6 collection adds and merges two test categories (D-68).
+  await Category.deleteMany({ name: /^Postman Test / });
   console.log(`Removed ${ids.length} Postman accounts, ${jobs.length} jobs, ${shops.length} shops and their offers, reviews and notifications.`);
 }
 

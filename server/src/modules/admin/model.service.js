@@ -11,6 +11,14 @@ import { recordAdminAction } from '../audit/adminLog.service.js';
 const RETRAIN_TIMEOUT_MS = 120_000;
 let retraining = false; // one retraining at a time
 
+// Version names are the UTC training time (AI service registry.new_version), e.g.
+// v20261209-024624. Both records take their time from it, so a model trained earlier by
+// the command (no record yet) shows when it was really trained. Unknown names: now.
+export function versionTime(version) {
+  const m = /^v(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/.exec(version ?? '');
+  return m ? new Date(Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6])) : undefined;
+}
+
 const versionView = (v) => ({
   version: v.version, accuracy: v.accuracy ?? null, macroF1: v.macroF1 ?? null, top3Accuracy: v.top3Accuracy ?? null,
   sampleCount: v.sampleCount ?? null, isActive: Boolean(v.isActive), trainedAt: v.trainedAt,
@@ -63,10 +71,12 @@ export async function retrain(adminId) {
     if (result.previous && !(await ModelVersion.exists({ version: result.previous.version }))) {
       await ModelVersion.create({
         version: result.previous.version, filePath: `${result.previous.version}.joblib`, ...metricsOf(result.previous.metrics),
+        trainedAt: versionTime(result.previous.version),
       });
     }
     await ModelVersion.create({
       version: result.version, filePath: `${result.version}.joblib`, ...metricsOf(result.metrics), trainedBy: adminId,
+      trainedAt: versionTime(result.version),
     });
     const activeVersion = result.activated ? result.version : result.previous?.version;
     if (activeVersion) {

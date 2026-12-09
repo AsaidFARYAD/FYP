@@ -12,16 +12,17 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
 | **Increment 3: Jobs and offers** | **Done.** Backend (jobs, offers, hiring, direct requests, status, cancellation, notifications, scheduler), pages, browser check, Postman 113/113. Open: two accepts at the very same moment are not tested; recommended providers for a direct request come with Increment 4 (D-46) |
-| **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; `/retrain` comes with Increment 6 (D-51) |
+| **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; retraining from the admin page was added in Increment 6 (D-73) |
 | Increment 5: Shops and trust | Done: backend, pages, browser check, Postman. Decisions D-58 to D-67 |
-| Increment 6: Administration | Decisions D-68 to D-76. Backend built and tested (server 181/181 with the test database, AI service 34/34). Next: admin pages, browser check, Postman |
-| Tests (2026-12-09) | Server 128/128 with the test database (57 without it); AI service 29/29; client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 6 backend (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| **Increment 6: Administration** | **Done.** Decisions D-68 to D-76. Backend (queues, moderation, accounts, merge, statistics, retraining, settings, log, backup), eight admin pages in EN/UR/HI, browser check, Postman 113/113 |
+| Tests (2026-12-09) | Server 182/182 with the test database (71 without it); AI service 34/34; client 41/41; production build succeeds |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 6 admin pages and tests (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-09 | Increment 6 backend: queues, moderation, accounts, merge, stats, retraining, settings, log, backup, D-76 |
+| latest | 2026-12-09 | Increment 6 admin pages, translations, browser fixes, Postman collection and report |
+| `6651bec` | 2026-12-09 | Increment 6 backend: queues, moderation, accounts, merge, stats, retraining, settings, log, backup, D-76 |
 | `daa76de` | 2026-12-09 | Increment 6 decisions D-68 to D-75 |
 | `d8fee10` | 2026-12-09 | Increment 5 pages, browser check, Postman collection and report, D-67 |
 | `deee58b` | 2026-12-09 | Increment 5 backend: shops, catalogue, promotions, shop search, reviews, reports, messages, email, monthly summary, D-66 |
@@ -504,4 +505,43 @@ Taken from the SDD, written down where it left details open:
 **Tests:** `tests/unit/increment6-rules.test.js` (4: backup timing, file names, keeping 14, weights rule) and `tests/integration/increment6.test.js` (17: admin-only access, verification with CNIC pictures and emails, shop approve/suspend/restore, report dismiss/hide/warn, profile hide refused, BR-10 auto-suspension ending sessions, suspend/reinstate/block, hidden job, merge, statistics, settings, retraining with a fake AI service including the 503 case, the log). AI service: 5 new `/retrain` tests. Results: server 181/181 with the test database (70 without), AI service 34/34.
 
 **Found while building:** reviews already have `status: hidden` in the SDD schema, so D-70 was corrected to use it; only jobs got the new `isHidden` field. The CNIC upload answers 202, which the first test run caught.
+
+### Pages (2026-12-09)
+| Page | Route | What it shows |
+|---|---|---|
+| Dashboard (FR-9.5) | `/admin` | Queue counts with links, members by role and status, jobs by service, area and status, top-rated providers, active shops |
+| Provider verification (FR-9.1) | `/admin/verifications` | Waiting providers with details; CNIC pictures load only on request (SEC-5); approve, or reject with a required note |
+| Shop approval (FR-9.2) | `/admin/shops` | Filters Waiting / Approved / Suspended / Changes needed; approve, reject, suspend (note required), restore |
+| Reports (FR-9.3) | `/admin/reports` | Open / Upheld / Dismissed; the reported content, reporter, owner and upheld count; only the actions that fit (no "hide" for a profile); restore hidden content |
+| Members (FR-9.3) | `/admin/users` | Search by name, email or phone, filter by role and status; warn, suspend, block, reinstate with a reason |
+| Categories (FR-9.4) | `/admin/categories` | Services and shop types; add, edit (English and Urdu name), activate/deactivate, merge with a warning |
+| AI model (FR-6.6) | `/admin/ai-model` | Stored job texts, retrain button, the new model compared with the current one, all versions against the AI-1/AI-2 targets, a note that the numbers come from the development sample |
+| Settings and log (AI-3, FR-9.6) | `/admin/settings` | Matching weights with a live sum, business-rule values with their limits, the action log |
+
+Shared parts are in `client/src/components/admin/AdminParts.jsx` (header, filters, pager, the decision form that asks for a reason and confirmation). The rules the pages check before sending (reason length, weights add up to 1, whole numbers inside the limits) are in `client/src/utils/admin.js` with 6 unit tests. The navigation for the admin has 7 links; after login the admin goes to `/admin`. A job hidden by the admin shows a notice to its owner. All texts in English, Urdu and Hindi (188 new keys each).
+
+### Browser check (2026-12-09)
+With the dev Postman accounts, the API, the AI service and the website running locally, logged in as the dev admin:
+- **Dashboard:** counts matched the data (1 provider waiting, 1 shop, 2 reports).
+- **Verification:** the two CNIC pictures loaded; "Reject" without a note showed "Please write a short reason."; with a note the provider left the queue.
+- **Shop:** approved, and the shop then appeared in the public shop search.
+- **Reports:** the profile report offered no "Hide content"; the job was hidden and the provider warned; both showed under Upheld with "1 of 3".
+- **Members:** suspending provider B made their login fail with "This account is not active"; reinstating worked.
+- **Categories:** a test category was added through the form and merged into another; it showed "Merged into …" and Inactive.
+- **AI model:** retraining on the real AI service took a few seconds; the new version (72.1%) was better than the old (65%) and became active.
+- **Settings:** weights adding to 1.15 were refused with a message; saving valid values worked and was logged.
+- **Urdu:** right-to-left layout and translated labels on every admin page; phone width (375 px) without sideways scrolling of the page.
+
+**Fixed during the check:**
+1. "Dashboard" stayed highlighted on every admin page, because `/admin` also matches `/admin/...`. The link now matches only the exact path.
+2. The action log on the settings page did not show the new `settings.update` entry until reload. It now reloads after each save.
+3. A model trained earlier by the command got the retraining time as its "trained" time. The version name holds the real UTC training time (for example `v20261209-024624`), so both records now take their time from it (`versionTime`, 1 new unit test).
+4. In Urdu the members table showed numbers against the wrong columns: `ltr-nums` on the whole table body turned the rows left-to-right. It now sits on each number only (dashboard and model tables).
+5. On a phone the model versions table squeezed its numbers together; its cells now keep their width and the table scrolls inside its box.
+
+**Postman:** [docs/test-reports/increment-6-postman.md](docs/test-reports/increment-6-postman.md): 77 requests, 113 assertions, 0 failed. The first run had 9 failures from one wrong request in the collection (the shop edit sent one field, but `PUT /api/shops/mine` takes the whole page); after fixing the request all passed. The clean-up script now also deletes the "Postman Test" categories.
+
+**Tests after the fixes:** server 182/182 with the test database (71 without), AI service 34/34, client 41/41, production build succeeds.
+
+**Still open:** the collected dataset (D-50) for AI-1/AI-2; deployment (production storage and backups, D-69); seeding the real admin account (`npm run seed:admin`) on the deployed database.
 

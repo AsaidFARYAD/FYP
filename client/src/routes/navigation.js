@@ -35,9 +35,13 @@ export const NAV_LINKS = Object.freeze({
     { key: 'shopOffers', to: '/shop/promotions' },
     { key: 'reviews', to: '/shop/reviews' },
   ],
+  // Module 9. Settings and the action log are opened from the dashboard.
   admin: [
+    { key: 'dashboard', to: '/admin', end: true }, // only exact /admin
     { key: 'verifications', to: '/admin/verifications' },
+    { key: 'shopApprovals', to: '/admin/shops' },
     { key: 'reports', to: '/admin/reports' },
+    { key: 'members', to: '/admin/users' },
     { key: 'categories', to: '/admin/categories' },
     { key: 'aiModel', to: '/admin/ai-model' },
   ],
@@ -51,10 +55,6 @@ export function linksForRole(role) {
 // roles: who may open it. null = anyone, including guests.
 export const SIGNED_IN = ['user', 'provider', 'shop_owner', 'admin'];
 
-export const PLANNED_PAGES = Object.freeze([
-  // Admin pages
-  { path: '/admin/verifications', increment: 6, roles: ['admin'] },
-  { path: '/admin/reports', increment: 6, roles: ['admin'] },
-  { path: '/admin/categories', increment: 6, roles: ['admin'] },
-  { path: '/admin/ai-model', increment: 6, roles: ['admin'] },
-]);
+// Every planned page is built since Increment 6, so the list is empty; the mechanism
+// stays for pages added later.
+export const PLANNED_PAGES = Object.freeze([]);

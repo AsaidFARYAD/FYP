@@ -53,5 +53,5 @@ export function validateReset({ password, confirm }) {
 
 // Where each role lands after login (FR-1.4 "opens the role dashboard").
 export function homeForRole(role) {
-  return { provider: '/provider', shop_owner: '/shop', admin: '/admin/verifications' }[role] ?? '/';
+  return { provider: '/provider', shop_owner: '/shop', admin: '/admin' }[role] ?? '/';
 }

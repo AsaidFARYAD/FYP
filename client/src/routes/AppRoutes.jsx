@@ -33,6 +33,15 @@ const MyShopPage = lazy(() => import('../pages/shopOwner/MyShopPage.jsx'));
 const CataloguePage = lazy(() => import('../pages/shopOwner/CataloguePage.jsx'));
 const PromotionsPage = lazy(() => import('../pages/shopOwner/PromotionsPage.jsx'));
 const ReceivedReviewsPage = lazy(() => import('../pages/account/ReceivedReviewsPage.jsx'));
+// Increment 6: administration (Module 9)
+const AdminDashboardPage = lazy(() => import('../pages/admin/AdminDashboardPage.jsx'));
+const VerificationsPage = lazy(() => import('../pages/admin/VerificationsPage.jsx'));
+const ShopApprovalsPage = lazy(() => import('../pages/admin/ShopApprovalsPage.jsx'));
+const ReportsPage = lazy(() => import('../pages/admin/ReportsPage.jsx'));
+const MembersPage = lazy(() => import('../pages/admin/MembersPage.jsx'));
+const CategoriesPage = lazy(() => import('../pages/admin/CategoriesPage.jsx'));
+const AiModelPage = lazy(() => import('../pages/admin/AiModelPage.jsx'));
+const SettingsPage = lazy(() => import('../pages/admin/SettingsPage.jsx'));
 import RequireRole from './RequireRole.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { homeForRole } from '../utils/validation.js';
@@ -77,6 +86,15 @@ export default function AppRoutes() {
         <Route path="shop/promotions" element={<RequireRole roles={['shop_owner']}><PromotionsPage /></RequireRole>} />
         <Route path="shop/reviews" element={<RequireRole roles={['shop_owner']}><ReceivedReviewsPage /></RequireRole>} />
         <Route path="provider/reviews" element={<RequireRole roles={['provider']}><ReceivedReviewsPage /></RequireRole>} />
+        {/* Increment 6: administration (FR-9.1 to FR-9.6, FR-6.6) */}
+        <Route path="admin" element={<RequireRole roles={['admin']}><AdminDashboardPage /></RequireRole>} />
+        <Route path="admin/verifications" element={<RequireRole roles={['admin']}><VerificationsPage /></RequireRole>} />
+        <Route path="admin/shops" element={<RequireRole roles={['admin']}><ShopApprovalsPage /></RequireRole>} />
+        <Route path="admin/reports" element={<RequireRole roles={['admin']}><ReportsPage /></RequireRole>} />
+        <Route path="admin/users" element={<RequireRole roles={['admin']}><MembersPage /></RequireRole>} />
+        <Route path="admin/categories" element={<RequireRole roles={['admin']}><CategoriesPage /></RequireRole>} />
+        <Route path="admin/ai-model" element={<RequireRole roles={['admin']}><AiModelPage /></RequireRole>} />
+        <Route path="admin/settings" element={<RequireRole roles={['admin']}><SettingsPage /></RequireRole>} />
         {PLANNED_PAGES.map(({ path, increment, roles }) => {
           let page = <ComingSoonPage increment={increment} />;
           if (roles) page = <RequireRole roles={roles}>{page}</RequireRole>;

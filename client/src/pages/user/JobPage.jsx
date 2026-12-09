@@ -204,6 +204,7 @@ export default function JobPage() {
       <Link to="/jobs" className="self-start text-sm font-semibold text-forest underline">{t('myJobs.back')}</Link>
       {notice && <Alert tone="success">{t(notice)}</Alert>}
       {actionError && <Alert tone="error">{actionError}</Alert>}
+      {job.hidden && <Alert tone="error">{t('jobs.hiddenByAdmin')}</Alert>}
 
       <JobDetails job={job} />
       <ContactCard name={job.provider?.name} phone={job.provider?.phone} profileId={job.provider?.profileId} />

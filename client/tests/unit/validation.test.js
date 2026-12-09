@@ -34,6 +34,6 @@ test('login needs both fields; reset needs matching passwords', () => {
 test('each role lands on its own page after login (FR-1.4)', () => {
   assert.equal(homeForRole('provider'), '/provider');
   assert.equal(homeForRole('shop_owner'), '/shop');
-  assert.equal(homeForRole('admin'), '/admin/verifications');
+  assert.equal(homeForRole('admin'), '/admin');
   assert.equal(homeForRole('user'), '/');
 });

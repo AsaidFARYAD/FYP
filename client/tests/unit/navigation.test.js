@@ -27,11 +27,10 @@ test('every link label exists in all three languages', () => {
 
 import { PLANNED_PAGES } from '../../src/routes/navigation.js';
 
-test('planned role pages are limited to their roles; public pages are open', () => {
+test('built pages are not listed as planned (every page is built since Increment 6)', () => {
   const byPath = Object.fromEntries(PLANNED_PAGES.map((p) => [p.path, p]));
-  assert.deepEqual(byPath['/admin/verifications'].roles, ['admin']);
   for (const built of ['/register', '/search', '/account', '/provider/profile', '/jobs', '/provider', '/notifications',
-    '/shops', '/shop', '/shop/catalogue', '/shop/promotions']) {
+    '/shops', '/shop', '/shop/catalogue', '/shop/promotions', '/admin', '/admin/verifications', '/admin/ai-model']) {
     assert.equal(byPath[built], undefined, `${built} is built, not planned`);
   }
 });
@@ -39,10 +38,11 @@ test('planned role pages are limited to their roles; public pages are open', () 
 test('every navigation link goes to a built or planned page', () => {
   // Built pages (AppRoutes.jsx). Increment 2 added search, map, account and the provider
   // pages; Increment 3 the job pages, the provider dashboard and notifications;
-  // Increment 5 the shop pages and the received-reviews pages.
+  // Increment 5 the shop pages and the received-reviews pages; Increment 6 the admin pages.
   const built = ['/', '/register', '/search', '/map', '/account', '/provider/profile', '/provider/verification',
     '/jobs/new', '/jobs', '/provider', '/provider/requests', '/notifications',
-    '/shops', '/shop', '/shop/catalogue', '/shop/promotions', '/shop/reviews', '/provider/reviews'];
+    '/shops', '/shop', '/shop/catalogue', '/shop/promotions', '/shop/reviews', '/provider/reviews',
+    '/admin', '/admin/verifications', '/admin/shops', '/admin/reports', '/admin/users', '/admin/categories', '/admin/ai-model'];
   const planned = PLANNED_PAGES.map((p) => p.path);
   for (const links of Object.values(NAV_LINKS)) {
     for (const { to } of links) assert.ok([...built, ...planned].includes(to.split('?')[0]), to);

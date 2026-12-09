@@ -10,6 +10,7 @@ import express from 'express';
 import { isBackupDue, backupFileName, pruneBackups, pakistanDay } from '../../src/modules/scheduler/backup.js';
 import { validate } from '../../src/middleware/validate.js';
 import { settingsRules } from '../../src/validators/admin.validators.js';
+import { versionTime } from '../../src/modules/admin/model.service.js';
 
 test('the backup is due once, in the hour after midnight Pakistan time', () => {
   const pkMidnight = new Date('2026-12-09T19:10:00Z'); // 00:10 on 10 Dec in Pakistan
@@ -64,4 +65,9 @@ test('the five weights must all be given and add up to 1 (Equation 2.1)', async 
   const wrongValue = await checkSettings({ confidenceThreshold: 1.5, jobExpiryDays: 2.5 });
   assert.equal(wrongValue.status, 400);
   assert.ok(wrongValue.body.errors.confidenceThreshold && wrongValue.body.errors.jobExpiryDays);
+});
+
+test('a model version name gives its UTC training time', () => {
+  assert.equal(versionTime('v20261209-024624').toISOString(), '2026-12-09T02:46:24.000Z');
+  assert.equal(versionTime('model-1'), undefined);
 });
