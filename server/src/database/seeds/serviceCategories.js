@@ -1,7 +1,7 @@
 // The 15 service categories of SDD Section 3.9. Urdu names are for USE-4 and must be
 // checked by the team before the final demo. Keywords and related categories are
 // left empty: the SDD does not list them, and the admin manages them (FR-9.4).
-// Shop categories are not listed in the SDD (open item O-18).
+// Shop categories are not listed in the SDD; see shopCategories.js (D-60).
 
 export const SERVICE_CATEGORIES = Object.freeze([
   { name: 'Electrician', nameUrdu: 'الیکٹریشن' },

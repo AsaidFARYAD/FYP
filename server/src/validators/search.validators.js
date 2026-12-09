@@ -29,3 +29,16 @@ export const searchProvidersRules = [
     .withMessage('Choose a location to sort by distance.'),
   query('page').optional().isInt({ min: 1, max: 1000 }).withMessage('Invalid page.').toInt(),
 ];
+
+// GET /api/search/shops (D-63): keyword, shop category, map point and radius.
+export const searchShopsRules = [
+  query('q').optional().isString().trim()
+    .isLength({ max: 100 }).withMessage('Search text must be at most 100 characters.'),
+  query('categoryId').optional().isMongoId().withMessage('Unknown shop category.'),
+  query('lat').optional().isFloat({ min: -90, max: 90 }).withMessage('Invalid location.').toFloat(),
+  query('lng').optional().isFloat({ min: -180, max: 180 }).withMessage('Invalid location.').toFloat(),
+  query('lng').custom((lng, { req }) => (lng === undefined) === (req.query.lat === undefined))
+    .withMessage('Send both latitude and longitude.'),
+  query('radiusKm').optional().isInt({ min: 1, max: 25 }).withMessage('Radius must be 1 to 25 km.').toInt(),
+  query('page').optional().isInt({ min: 1, max: 1000 }).withMessage('Invalid page.').toInt(),
+];

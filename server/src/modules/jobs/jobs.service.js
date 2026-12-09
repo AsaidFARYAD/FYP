@@ -13,6 +13,7 @@ import {
 import { isJobOwner, isJobParty, isDirectProvider } from '../../policies/jobPolicy.js';
 import { historyEntry, jobSettings } from './jobRules.js';
 import { notify } from '../notifications/notifications.service.js';
+import { unreadCount } from '../messages/messages.service.js';
 import { recommendForJob } from '../matching/matching.service.js';
 
 const MATCHING_LIST_SIZE = 50;
@@ -251,6 +252,8 @@ export async function getJob(jobId, viewerId) {
     distance = distanceKm(profile?.serviceLocation, job.location) ?? undefined;
   }
   const [view] = await viewsFor([job], viewerId, () => ({ offerCount, distance }));
+  // FR-8.3: after hiring, the two parties see how many messages they have not read.
+  if (job.assignedProviderId && isJobParty(job, viewerId)) view.unreadMessages = await unreadCount(viewerId, job._id);
   return view;
 }
 

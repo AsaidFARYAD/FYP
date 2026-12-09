@@ -114,6 +114,8 @@ export const NOTIFICATION_TYPE = Object.freeze({
   JOB_CONFIRMED: 'job_confirmed', // by the customer, or automatically after 48 h
   JOB_CANCELLED: 'job_cancelled',
   JOB_EXPIRED: 'job_expired',
+  REVIEW_RECEIVED: 'review_received', // FR-8.1 reviews
+  REVIEW_REPLIED: 'review_replied',
 });
 
 // The largest service radius a provider can choose (FR-1.7, BR-8).

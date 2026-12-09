@@ -18,6 +18,10 @@ import { createProvidersRouter } from './modules/providers/providers.routes.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
 import { createJobsRouter, createOffersRouter } from './modules/jobs/jobs.routes.js';
 import { createNotificationsRouter } from './modules/notifications/notifications.routes.js';
+import { createShopsRouter } from './modules/shops/shops.routes.js';
+import { createReviewsRouter } from './modules/reviews/reviews.routes.js';
+import { createReportsRouter } from './modules/reports/reports.routes.js';
+import { createMessagesRouter } from './modules/messages/messages.routes.js';
 
 export function createApp() {
   const app = express();
@@ -42,9 +46,13 @@ export function createApp() {
   app.use('/api/categories', createCategoriesRouter());
   app.use('/api/providers', createProvidersRouter());
   app.use('/api/search', createSearchRouter());
+  app.use('/api/jobs', createMessagesRouter()); // /api/jobs/:id/messages (FR-8.3)
   app.use('/api/jobs', createJobsRouter());
   app.use('/api/offers', createOffersRouter());
   app.use('/api/notifications', createNotificationsRouter());
+  app.use('/api/shops', createShopsRouter());
+  app.use('/api/reviews', createReviewsRouter());
+  app.use('/api/reports', createReportsRouter());
   app.use('/api/admin/categories', createAdminCategoriesRouter());
 
   app.use(notFound);

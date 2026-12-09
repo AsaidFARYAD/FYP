@@ -1,5 +1,6 @@
 import { ApiError } from '../../utils/ApiError.js';
 import * as providersService from './providers.service.js';
+import { monthlySummary } from './monthlySummary.service.js';
 
 export async function getMine(req, res) {
   res.json({ profile: await providersService.getOwnProfile(req.user.id) });
@@ -44,4 +45,8 @@ export async function requestVerification(req, res) {
   }
   const verification = await providersService.requestVerification(req.user.id, { cnicFront, cnicBack });
   res.status(202).json({ verification }); // 202: waiting for the administrator (Figure 4.14)
+}
+
+export async function summary(req, res) {
+  res.json({ summary: await monthlySummary(req.user.id) });
 }

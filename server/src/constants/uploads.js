@@ -2,6 +2,7 @@
 // allows up to 6 work photos (FR-1.7); the type list and size are decision D-33.
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB per image
 export const MAX_WORK_PHOTOS = 6; // FR-1.7
+export const MAX_SHOP_PHOTOS = 6; // FR-5.1, same limit as work photos (D-66)
 
 // Allowed image types, recognised by the first bytes of the file (its "signature"),
 // not by the name or the type the browser claims.

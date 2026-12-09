@@ -8,6 +8,7 @@ import './setupEnv.js';
 import mongoose from 'mongoose';
 import {
   User, Category, AdminLog, ProviderProfile, JobRequest, Offer, Notification, TrainingSample,
+  Shop, CatalogueItem, Review, Report, Message,
 } from '../../src/models/index.js';
 
 const uri = process.env.TEST_MONGODB_URI ?? '';
@@ -45,6 +46,7 @@ export async function connectTestDb() {
   await Promise.all([
     User.syncIndexes(), Category.syncIndexes(), ProviderProfile.syncIndexes(),
     JobRequest.syncIndexes(), Offer.syncIndexes(), Notification.syncIndexes(),
+    Shop.syncIndexes(), CatalogueItem.syncIndexes(), Review.syncIndexes(), Message.syncIndexes(),
   ]);
 }
 
@@ -54,6 +56,12 @@ export async function cleanupAndDisconnect() {
   await AdminLog.deleteMany({ adminId: { $in: ids } });
   const jobIds = await JobRequest.find({ customerId: { $in: ids } }).distinct('_id');
   await Offer.deleteMany({ $or: [{ jobId: { $in: jobIds } }, { providerId: { $in: ids } }] });
+  await Message.deleteMany({ jobId: { $in: jobIds } });
+  const shopIds = await Shop.find({ ownerId: { $in: ids } }).distinct('_id');
+  await CatalogueItem.deleteMany({ shopId: { $in: shopIds } });
+  await Review.deleteMany({ $or: [{ reviewerId: { $in: ids } }, { providerId: { $in: ids } }, { shopId: { $in: shopIds } }] });
+  await Report.deleteMany({ $or: [{ reporterId: { $in: ids } }, { ownerId: { $in: ids } }] });
+  await Shop.deleteMany({ _id: { $in: shopIds } });
   await JobRequest.deleteMany({ _id: { $in: jobIds } });
   await Notification.deleteMany({ userId: { $in: ids } });
   await ProviderProfile.deleteMany({ userId: { $in: ids } });

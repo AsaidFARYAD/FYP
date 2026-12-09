@@ -51,6 +51,7 @@ async function complete(job, userId, finalPrice) {
     title: 'Job completed',
     message: `The provider marked the job done (Rs ${finalPrice}). Please confirm.`,
     link: jobLink(job),
+    email: true, // FR-8.2 job completion
   });
 }
 

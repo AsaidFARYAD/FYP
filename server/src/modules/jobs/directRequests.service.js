@@ -68,6 +68,7 @@ async function accept(providerId, jobId) {
     title: 'Request accepted',
     message: 'The provider accepted your job request.',
     link: `/jobs/${jobId}`,
+    email: true, // FR-8.2 hiring
   });
   return getJob(jobId, providerId);
 }

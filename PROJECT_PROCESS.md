@@ -13,15 +13,16 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
 | **Increment 3: Jobs and offers** | **Done.** Backend (jobs, offers, hiring, direct requests, status, cancellation, notifications, scheduler), pages, browser check, Postman 113/113. Open: two accepts at the very same moment are not tested; recommended providers for a direct request come with Increment 4 (D-46) |
 | **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; `/retrain` comes with Increment 6 (D-51) |
-| Increment 5: Shops and trust | Decisions D-58 to D-65 recorded (answers to O-13, O-14, O-17, O-18, O-19). Next: backend |
+| Increment 5: Shops and trust | Decisions D-58 to D-66. Backend built and tested (server 160/160 with the test database). Next: pages, browser check, Postman |
 | Increment 6: Administration | Not started. Needs answers to O-15, O-16 |
 | Tests (2026-12-09) | Server 128/128 with the test database (57 without it); AI service 29/29; client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 5 decisions (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 5 backend (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-09 | Increment 5 decisions D-58 to D-65 |
+| latest | 2026-12-09 | Increment 5 backend: shops, catalogue, promotions, shop search, reviews, reports, messages, email, monthly summary, D-66 |
+| `020368c` | 2026-12-09 | Increment 5 decisions D-58 to D-65 |
 | `5e67efb` | 2026-12-09 | Increment 4: AI engine, recommendations, fallback, availability, pages, tests, reports, D-50 to D-57 |
 | `de97abb` | 2026-12-08 | Increment 3 Postman tests (collection, accounts script, report, D-49) |
 | `291a5f0` | 2026-12-08 | Increment 3 browser check: fixes for notifications, prices, history layout |
@@ -412,3 +413,20 @@ The team answered the open questions (all with the recommended option):
 **Scope (SDD Table 4.1, modules 5, 7, 8):** shop page with logo and photos, catalogue items, promotions, open/closed status, call/WhatsApp/map links (FR-5.1 to FR-5.5); shop search and map; provider and shop reviews with Bayesian ratings, abusive-word check and one owner reply (FR-7.1 to FR-7.5); reports (FR-7.6); review notifications and email for hiring and completion (FR-8.1, FR-8.2); job messages (FR-8.3); provider monthly summary (FR-4.5).
 
 **Plan:** (1) backend with server tests; (2) pages; (3) browser check and Postman.
+
+### Backend (2026-12-09)
+| Part | What was built |
+|---|---|
+| Shop categories | 8 shop categories added to `npm run seed:categories` (D-60); the dev database now has 23 categories |
+| Dev approval | `npm run dev:approve-shop -- owner@email [approve \| reject "note"]`, refuses to run in production (D-61) |
+| Shops (FR-5.1 to FR-5.5) | `/api/shops`: create (Pending), `/mine` view and edit (a Rejected shop goes back to Pending), logo, up to 6 photos, promotions with end dates (hidden after expiry), catalogue items with optional picture, public page for Approved shops of active owners only. Open/closed from timings in Pakistan time, including past midnight (`shopHours.js`, D-62). Phone and WhatsApp numbers are returned for the call/WhatsApp links |
+| Shop search (D-63) | `GET /api/search/shops`: keyword on name, description, category and item names; map point and radius; text only, no AI |
+| Reviews (FR-7.1 to FR-7.5) | `/api/reviews`: provider review by the job's customer within 14 days of confirmation (D-58); shop review by any member except the owner, once (D-59); edit; one reply; abusive-word check (`abusiveWords.js`, D-65); rating average and count recalculated; review notifications |
+| Reports (FR-7.6) | `POST /api/reports`: review, profile, shop or job, with reason; saved as Open with the content owner; one open report per member and item. Moderation is Increment 6 |
+| Email (FR-8.2) | `notify(..., { email: true })` also emails; used for hiring (offer accepted, direct request accepted) and job completion; `emailSent` is recorded. Verification emails come with Increment 6 |
+| Messages (FR-8.3) | `/api/jobs/:id/messages`: only the customer and the hired provider; sending while Assigned, In Progress or Completed; unread count on the job page |
+| Monthly summary (FR-4.5) | `GET /api/providers/me/summary`: this month's confirmed jobs, this month's reviews, reliability (D-64) |
+
+**Tests:** server 160/160 with the test database (66 without it). New: `tests/unit/increment5-rules.test.js` (8: open/closed, abusive words, month range) and `tests/integration/increment5.test.js` (24). The test database was empty afterwards. The unit tests caught one bug before commit: the abusive-word pattern was written with a broken ``, so nothing matched; fixed.
+
+**Not yet done:** pages for shops, reviews, reports, messages and the summary; Postman collection; browser check; `dev:postman-accounts remove` does not yet delete shops and reviews (needed before the Increment 5 Postman run).

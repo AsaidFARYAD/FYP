@@ -6,6 +6,7 @@
 //   DELETE /me/work-photos/:fileName   remove a work photo
 //   POST   /me/verification            CNIC front and back, private storage (FR-1.8, SEC-5)
 //   PATCH  /me/availability            Available, Busy or Off (FR-4.4)
+//   GET    /me/summary                 this month's jobs, rating and reliability (FR-4.5)
 //   GET /:id  public profile opened from search results
 import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
@@ -31,6 +32,7 @@ export function createProvidersRouter() {
     imageUpload([{ name: 'cnicFront', maxCount: 1 }, { name: 'cnicBack', maxCount: 1 }]), providers.requestVerification);
   router.patch('/me/availability', authenticate, authorize(ROLES.PROVIDER), validate(availabilityRules),
     providers.setAvailability);
+  router.get('/me/summary', authenticate, authorize(ROLES.PROVIDER), providers.summary);
   router.get('/:id', validate(providerIdRules), providers.getPublic);
   return router;
 }

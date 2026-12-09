@@ -148,6 +148,7 @@ export async function acceptOffer(customerId, offerId) {
     title: 'You are hired',
     message: `Your offer of Rs ${offer.price} was accepted.`,
     link: `/provider/jobs/${offer.jobId}`,
+    email: true, // FR-8.2 hiring
   });
   return getJob(offer.jobId, customerId);
 }
