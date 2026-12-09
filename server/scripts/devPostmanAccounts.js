@@ -3,6 +3,9 @@
 //   - a customer with a verified email (FR-1.3: posting jobs needs one)
 //   - two verified providers with a profile in Vehari (BR-1: only verified providers send offers)
 //   - a shop owner, for Increment 5 (the shop itself is created by the collection, D-61)
+//   - Increment 6: an unverified provider C (for the verification queue) and an
+//     administrator. Like the seed script (SEC-8), this is the only other way an admin
+//     account is made, and only in development.
 // The accounts use fixed test emails (postman3.*@example.com). Running the script again
 // first removes the old ones with their jobs, offers, notifications and job photos.
 // It refuses to run when NODE_ENV is "production".
@@ -13,7 +16,7 @@ import bcrypt from 'bcrypt';
 import { withDatabase } from './lib/withDatabase.js';
 import {
   User, ProviderProfile, Category, JobRequest, Offer, Notification, TrainingSample,
-  Shop, CatalogueItem, Review, Report, Message,
+  Shop, CatalogueItem, Review, Report, Message, AdminLog,
 } from '../src/models/index.js';
 import { deleteImage } from '../src/utils/fileStorage.js';
 import { CATEGORY_TYPE, ROLES, SAMPLE_SOURCE, VERIFICATION_STATUS } from '../src/constants/enums.js';
@@ -29,6 +32,8 @@ const ACCOUNTS = [
   { key: 'providerA', name: 'Postman Provider A', email: 'postman3.provider.a@example.com', phone: '03990000302', role: ROLES.PROVIDER, lat: 30.045 },
   { key: 'providerB', name: 'Postman Provider B', email: 'postman3.provider.b@example.com', phone: '03990000303', role: ROLES.PROVIDER, lat: 30.072 },
   { key: 'shopOwner', name: 'Postman Shop Owner', email: 'postman3.shop@example.com', phone: '03990000304', role: ROLES.SHOP_OWNER },
+  { key: 'providerC', name: 'Postman Provider C', email: 'postman3.provider.c@example.com', phone: '03990000306', role: ROLES.PROVIDER, lat: 30.05, unverified: true },
+  { key: 'admin', name: 'Postman Admin', email: 'postman3.admin@example.com', phone: '03990000305', role: ROLES.ADMIN },
 ];
 const VEHARI_LNG = 72.35;
 
@@ -36,6 +41,10 @@ async function removeAccounts() {
   const users = await User.find({ email: { $in: ACCOUNTS.map((a) => a.email) } }).select('_id').lean();
   const ids = users.map((u) => u._id);
   const jobs = await JobRequest.find({ customerId: { $in: ids } }).select('photos').lean();
+  // Increment 6: provider C's CNIC images (private) and the Postman admin's log entries.
+  const cnic = await ProviderProfile.find({ userId: { $in: ids } }).select('+verification.cnicFront +verification.cnicBack').lean();
+  for (const p of cnic) for (const f of [p.verification?.cnicFront, p.verification?.cnicBack]) await deleteImage(f, { isPrivate: true });
+  await AdminLog.deleteMany({ adminId: { $in: ids } });
   for (const job of jobs) for (const photo of job.photos ?? []) await deleteImage(photo);
   await Offer.deleteMany({ $or: [{ jobId: { $in: jobs.map((j) => j._id) } }, { providerId: { $in: ids } }] });
   await Message.deleteMany({ jobId: { $in: jobs.map((j) => j._id) } });
@@ -76,9 +85,9 @@ await withDatabase(async () => {
         skills: ['postman test'],
         serviceLocation: { type: 'Point', coordinates: [VEHARI_LNG, a.lat] },
         serviceRadiusKm: 10,
-        verification: { status: VERIFICATION_STATUS.VERIFIED, reviewedAt: new Date() },
+        verification: a.unverified ? {} : { status: VERIFICATION_STATUS.VERIFIED, reviewedAt: new Date() },
       });
     }
   }
-  console.log(`Created the Postman customer, two verified providers and a shop owner (service: ${category.name}). Password: ${PASSWORD}`);
+  console.log(`Created the Postman customer, two verified providers, an unverified provider, a shop owner and an admin (service: ${category.name}). Password: ${PASSWORD}`);
 });

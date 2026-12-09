@@ -1,7 +1,7 @@
 // Reports (FR-7.6, UC-12, D-65). A member reports a review, a provider profile, a
 // shop or a job with a reason. The report is saved as Open with the owner of the
-// reported content (used later for BR-10). Moderation, the upheld/dismissed decision
-// and the BR-10 suspension come with the admin screen in Increment 6.
+// reported content (used for BR-10). The administrator handles reports in
+// modules/admin/moderation.service.js (Increment 6).
 import { Report, Review, ProviderProfile, Shop, JobRequest } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { REPORT_STATUS, REPORT_TARGET } from '../../constants/enums.js';

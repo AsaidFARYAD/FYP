@@ -116,6 +116,10 @@ export const NOTIFICATION_TYPE = Object.freeze({
   JOB_EXPIRED: 'job_expired',
   REVIEW_RECEIVED: 'review_received', // FR-8.1 reviews
   REVIEW_REPLIED: 'review_replied',
+  VERIFICATION_RESULT: 'verification_result', // FR-9.1 approved or rejected
+  SHOP_RESULT: 'shop_result', // FR-9.2 approved, rejected, suspended or restored
+  ACCOUNT_WARNING: 'account_warning', // FR-9.3, D-71
+  PARTY_SUSPENDED: 'party_suspended', // the other party of an active job was suspended or blocked (D-72)
 });
 
 // The largest service radius a provider can choose (FR-1.7, BR-8).

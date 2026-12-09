@@ -28,7 +28,7 @@ export async function sendDirectRequest(customerId, jobId, profileId) {
   const result = await JobRequest.updateOne(
     {
       _id: jobId, customerId, status: JOB_STATUS.OPEN, visibility: JOB_VISIBILITY.DIRECT,
-      directProviderId: { $exists: false },
+      directProviderId: { $exists: false }, isHidden: { $ne: true }, // D-70
     },
     { $set: { directProviderId: profile.userId, directRequestedAt: new Date() } }
   );

@@ -77,3 +77,59 @@ def test_recommend_needs_the_key_and_valid_input(client):
     assert client.post("/recommend", json=recommend_body()).status_code == 401
     bad = recommend_body(weights={"w1": 2, "w2": 0, "w3": 0, "w4": 0, "w5": 0})
     assert client.post("/recommend", json=bad, headers=HEADERS).status_code == 422
+
+
+# ---- /retrain (FR-6.6, D-73) ----
+
+def retrain_client(tmp_path, csv="data/raw/dev-sample.csv"):
+    main.app.dependency_overrides[get_settings] = lambda: Settings(api_key=KEY, model_dir=str(tmp_path), dataset_csv=csv)
+    return TestClient(main.app)
+
+
+def test_retrain_needs_the_api_key(client):
+    assert client.post("/retrain", json={"samples": []}).status_code == 401
+
+
+def test_first_retrain_is_activated(tmp_path):
+    client = retrain_client(tmp_path)
+    try:
+        response = client.post("/retrain", json={"samples": [{"text": "fan not working", "label": "Electrician"}]}, headers=HEADERS)
+        assert response.status_code == 200
+        body = response.json()
+        assert body["activated"] is True
+        assert body["previous"] is None
+        assert 0 <= body["metrics"]["accuracy"] <= 1
+        assert body["metrics"]["sampleCount"] == 301  # 300 lines in the CSV plus the one sample
+        assert ModelRegistry(str(tmp_path)).active_version() == body["version"]
+    finally:
+        main.app.dependency_overrides.clear()
+
+
+def test_a_model_that_is_not_better_is_not_activated(tmp_path, trained):
+    # The same data again gives the same accuracy, which is not better (D-73).
+    client = retrain_client(tmp_path)
+    try:
+        body = client.post("/retrain", json={"samples": []}, headers=HEADERS).json()
+        assert body["previous"]["version"] == "v20260101-000000"
+        assert body["activated"] is False
+        assert ModelRegistry(str(tmp_path)).active_version() == "v20260101-000000"
+    finally:
+        main.app.dependency_overrides.clear()
+
+
+def test_a_category_with_one_sample_is_left_out(tmp_path):
+    client = retrain_client(tmp_path)
+    try:
+        body = client.post("/retrain", json={"samples": [{"text": "solar panel cleaning", "label": "Solar"}]}, headers=HEADERS).json()
+        assert body["skippedLabels"] == ["Solar"]
+    finally:
+        main.app.dependency_overrides.clear()
+
+
+def test_too_few_categories_is_422(tmp_path):
+    client = retrain_client(tmp_path, csv="no-such-file.csv")
+    try:
+        samples = [{"text": f"text {i}", "label": "A" if i % 2 else "B"} for i in range(10)]
+        assert client.post("/retrain", json={"samples": samples}, headers=HEADERS).status_code == 422
+    finally:
+        main.app.dependency_overrides.clear()

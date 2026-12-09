@@ -14,14 +14,15 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 3: Jobs and offers** | **Done.** Backend (jobs, offers, hiring, direct requests, status, cancellation, notifications, scheduler), pages, browser check, Postman 113/113. Open: two accepts at the very same moment are not tested; recommended providers for a direct request come with Increment 4 (D-46) |
 | **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; `/retrain` comes with Increment 6 (D-51) |
 | Increment 5: Shops and trust | Done: backend, pages, browser check, Postman. Decisions D-58 to D-67 |
-| Increment 6: Administration | Decisions D-68 to D-75 recorded (O-15, O-16 answered). Next: backend, pages, browser check, Postman |
+| Increment 6: Administration | Decisions D-68 to D-76. Backend built and tested (server 181/181 with the test database, AI service 34/34). Next: admin pages, browser check, Postman |
 | Tests (2026-12-09) | Server 128/128 with the test database (57 without it); AI service 29/29; client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 6 decisions (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 6 backend (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-09 | Increment 6 decisions D-68 to D-75 |
+| latest | 2026-12-09 | Increment 6 backend: queues, moderation, accounts, merge, stats, retraining, settings, log, backup, D-76 |
+| `daa76de` | 2026-12-09 | Increment 6 decisions D-68 to D-75 |
 | `d8fee10` | 2026-12-09 | Increment 5 pages, browser check, Postman collection and report, D-67 |
 | `deee58b` | 2026-12-09 | Increment 5 backend: shops, catalogue, promotions, shop search, reviews, reports, messages, email, monthly summary, D-66 |
 | `020368c` | 2026-12-09 | Increment 5 decisions D-58 to D-65 |
@@ -476,7 +477,7 @@ SDD Table 4.1: verification and approval queues, moderation, statistics, model r
 Asked and answered:
 - **Category merge (O-15, D-68):** everything that points to the merged category moves to the target; the merged one is deactivated, not deleted.
 - **Storage and backups (O-16, D-69):** `npm run backup` with mongodump, keep the last 14; the midnight job runs it when enabled; production storage decided at deployment.
-- **Hiding (D-70):** `isHidden` on reviews and jobs; shops hidden by suspending them, profiles by suspending the account.
+- **Hiding (D-70):** reviews use their existing `hidden` status (found in the SDD schema while building); jobs get `isHidden`; shops hidden by suspending them, profiles by suspending the account.
 - **Warnings (D-71):** notification and email with the reason, saved in `adminLogs`.
 
 Taken from the SDD, written down where it left details open:
@@ -484,4 +485,23 @@ Taken from the SDD, written down where it left details open:
 - **Retraining (D-73):** Express sends `trainingSamples` to the AI service's `/retrain`; the new model is activated only if more accurate; Express writes `modelVersions`.
 - **Statistics (D-74):** members by role, jobs by category and by the customer's area, top 10 providers, active shops, queue sizes.
 - **Settings, log list, CNIC viewing (D-75).**
+- **Smaller details (D-76):** account actions follow the account state diagram; a profile cannot be "hidden"; decisions are emailed; Postman gets a dev-only admin account.
+
+### Backend (2026-12-09)
+| Part | Endpoints / files | What it does |
+|---|---|---|
+| Verification queue (FR-9.1) | `GET /api/admin/verifications`, `GET /api/admin/verifications/:id/cnic/front\|back`, `PATCH /api/admin/verifications/:id` | Pending providers, oldest first, with services and skills; CNIC pictures sent only to admins, not cached (SEC-5); approve, or reject with a note; the provider gets a notification and an email |
+| Shop approval (FR-9.2) | `GET /api/admin/shops?status=`, `PATCH /api/admin/shops/:id` | Approve or reject (note needed) a Pending shop; suspend an approved shop (hidden from the public) and restore it; owner told by notification and email |
+| Moderation (FR-9.3) | `GET /api/admin/reports?status=`, `PATCH /api/admin/reports/:id`, `PATCH /api/admin/content/:type/:id` | Reports with the reported text, reporter, owner and the owner's upheld reports in 30 days; dismiss, hide (review hidden and rating recalculated, job hidden from providers, shop suspended), warn, suspend, block; hide/restore content directly |
+| Accounts (FR-9.3, BR-10) | `GET /api/admin/users?role=&status=&q=`, `PATCH /api/admin/users/:id` | Search members; warn (notification + email), suspend and block (sessions end, the other party of active jobs is told), reinstate; admins cannot be changed; three upheld reports in 30 days suspend automatically (`user.auto_suspend`) |
+| Categories (FR-9.4) | `POST /api/admin/categories/:id/merge` | Moves jobs, providers, shops, training samples and related links to the target; deactivates the old one |
+| Statistics (FR-9.5) | `GET /api/admin/stats` | Members by role and status, jobs by status, category and customer area, top 10 providers, active shops, queue sizes |
+| Retraining (FR-6.6) | `GET /api/admin/model`, `POST /api/admin/model/retrain`; AI service `POST /retrain` | Express sends the stored samples with their category names; the AI service trains on the base CSV plus them, 80/20, and activates only a more accurate model; Express records both versions in `modelVersions` |
+| Settings (AI-3), log (FR-9.6) | `GET/POST /api/admin/settings`, `GET /api/admin/logs` | Change business-rule values (weights must add up to 1); every change logged; the action log, newest first |
+| Hidden jobs (D-70) | jobs, offers, recommendations, direct requests | A hidden job leaves the provider feed, takes no offers or requests; its owner sees it marked |
+| Backup (REL-2, D-69) | `npm run backup`, scheduler | mongodump archive in `server/storage/backups`, newest 14 kept; at midnight Pakistan time when `BACKUP_ENABLED=true`. Tried on the dev database: the archive was written |
+
+**Tests:** `tests/unit/increment6-rules.test.js` (4: backup timing, file names, keeping 14, weights rule) and `tests/integration/increment6.test.js` (17: admin-only access, verification with CNIC pictures and emails, shop approve/suspend/restore, report dismiss/hide/warn, profile hide refused, BR-10 auto-suspension ending sessions, suspend/reinstate/block, hidden job, merge, statistics, settings, retraining with a fake AI service including the 503 case, the log). AI service: 5 new `/retrain` tests. Results: server 181/181 with the test database (70 without), AI service 34/34.
+
+**Found while building:** reviews already have `status: hidden` in the SDD schema, so D-70 was corrected to use it; only jobs got the new `isHidden` field. The CNIC upload answers 202, which the first test run caught.
 

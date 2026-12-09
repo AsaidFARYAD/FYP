@@ -63,6 +63,7 @@ export function toJobView(job, viewerId, { customer, provider, directProvider, o
         status: h.status, reason: h.reason ?? '', at: h.at,
         by: !h.by ? 'system' : String(h.by) === String(job.customerId) ? 'customer' : 'provider',
       })),
+      hidden: Boolean(job.isHidden), // hidden by the administrator (D-70)
       hiredBy: job.assignedProviderId ? (job.acceptedOfferId ? 'offer' : 'direct') : null, // D-40
       provider: provider ? {
         profileId: provider.profileId ?? null, name: provider.name, ...(phoneShared && { phone: provider.phone }),
@@ -236,7 +237,7 @@ export async function findViewableJob(jobId, viewerId) {
   // seeing a job they sent an offer on (FR-4.2).
   const viewer = await User.findById(viewerId).select('role').lean();
   if (viewer?.role === ROLES.PROVIDER) {
-    if (job.status === JOB_STATUS.OPEN && job.visibility === JOB_VISIBILITY.PUBLIC) return job;
+    if (job.status === JOB_STATUS.OPEN && job.visibility === JOB_VISIBILITY.PUBLIC && !job.isHidden) return job;
     if (await Offer.exists({ jobId: job._id, providerId: viewerId })) return job;
   }
   throw ApiError.notFound('Job not found.');
@@ -278,6 +279,7 @@ export async function matchingJobs(providerId) {
           categoryId: { $in: profile.categoryIds.map((id) => new ObjectId(String(id))) },
           customerId: { $ne: new ObjectId(String(providerId)) },
           expiresAt: { $gt: new Date() },
+          isHidden: { $ne: true }, // D-70
         },
         spherical: true,
       },

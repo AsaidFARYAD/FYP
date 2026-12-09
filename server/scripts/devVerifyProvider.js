@@ -1,5 +1,5 @@
 // DEVELOPMENT ONLY (D-38): marks a test provider as Verified so offers (BR-1) can be
-// tried before the admin verification queue exists (Increment 6). It refuses to run
+// tried without the admin queue (built in Increment 6). It refuses to run
 // when NODE_ENV is "production" and is not part of the app.
 //
 //   npm run dev:verify-provider -- provider@example.com

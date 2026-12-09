@@ -1,5 +1,5 @@
 // DEVELOPMENT ONLY (D-61): approves or rejects a test shop so shop pages, reviews and
-// search can be tried before the admin approval queue exists (Increment 6). It refuses
+// search can be tried without the admin queue (built in Increment 6). It refuses
 // to run when NODE_ENV is "production" and is not part of the app.
 //
 //   npm run dev:approve-shop -- owner@example.com

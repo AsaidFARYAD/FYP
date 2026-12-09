@@ -16,7 +16,7 @@ import { notify } from '../notifications/notifications.service.js';
 export async function sendOrEditOffer(providerId, jobId, { price, estimatedTime, message }) {
   const job = await JobRequest.findById(jobId).lean();
   if (!job) throw ApiError.notFound('Job not found.');
-  if (job.status !== JOB_STATUS.OPEN || job.visibility !== JOB_VISIBILITY.PUBLIC) {
+  if (job.status !== JOB_STATUS.OPEN || job.visibility !== JOB_VISIBILITY.PUBLIC || job.isHidden) {
     throw ApiError.conflict('This job is no longer taking offers.');
   }
 

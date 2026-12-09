@@ -61,6 +61,7 @@ const jobRequestSchema = new mongoose.Schema(
     completedAt: { type: Date },
     confirmedAt: { type: Date },
     expiresAt: { type: Date }, // created + jobExpiryDays (BR-5)
+    isHidden: { type: Boolean, default: false }, // hidden by the administrator (FR-9.3, D-70)
   },
   { timestamps: true }
 );

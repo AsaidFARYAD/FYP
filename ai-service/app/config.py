@@ -13,10 +13,14 @@ from dataclasses import dataclass
 class Settings:
     api_key: str
     model_dir: str
+    # Base dataset for /retrain (D-73): the development sample until the collected
+    # dataset exists (D-50). The stored training samples are added to it.
+    dataset_csv: str = "data/raw/dev-sample.csv"
 
 
 def get_settings() -> Settings:
     return Settings(
         api_key=os.environ.get("AI_SERVICE_API_KEY", ""),
         model_dir=os.environ.get("MODEL_DIR", "models"),
+        dataset_csv=os.environ.get("DATASET_CSV", "data/raw/dev-sample.csv"),
     )

@@ -49,6 +49,17 @@ def load_samples(csv_path: str) -> tuple[list[str], list[str]]:
     return texts, labels
 
 
+def drop_rare_labels(texts: list[str], labels: list[str], minimum: int = 2):
+    """The stratified 80/20 split needs at least two samples of each category.
+    Returns the kept texts and labels and the categories that were left out."""
+    counts: dict[str, int] = {}
+    for label in labels:
+        counts[label] = counts.get(label, 0) + 1
+    rare = sorted(label for label, n in counts.items() if n < minimum)
+    kept = [(t, l) for t, l in zip(texts, labels) if counts[l] >= minimum]
+    return [t for t, _ in kept], [l for _, l in kept], rare
+
+
 def top3_accuracy(model: CategoryClassifier, texts: list[str], labels: list[str]) -> float:
     rows = model.probabilities(texts)
     hits = 0

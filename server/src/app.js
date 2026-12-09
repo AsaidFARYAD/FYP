@@ -21,6 +21,7 @@ import { createNotificationsRouter } from './modules/notifications/notifications
 import { createShopsRouter } from './modules/shops/shops.routes.js';
 import { createReviewsRouter } from './modules/reviews/reviews.routes.js';
 import { createReportsRouter } from './modules/reports/reports.routes.js';
+import { createAdminRouter } from './modules/admin/admin.routes.js';
 import { createMessagesRouter } from './modules/messages/messages.routes.js';
 
 export function createApp() {
@@ -54,6 +55,7 @@ export function createApp() {
   app.use('/api/reviews', createReviewsRouter());
   app.use('/api/reports', createReportsRouter());
   app.use('/api/admin/categories', createAdminCategoriesRouter());
+  app.use('/api/admin', createAdminRouter()); // queues, moderation, stats, model, settings (Module 9)
 
   app.use(notFound);
   app.use(errorHandler);

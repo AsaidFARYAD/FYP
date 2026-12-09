@@ -190,8 +190,9 @@ export async function recommendForJob(job) {
 
 // GET /api/jobs/:id/recommendations: the job owner, while the job is Open (D-54).
 export async function recommendationsFor(customerId, jobId) {
-  const job = await JobRequest.findById(jobId).select('customerId categoryId location status').lean();
+  const job = await JobRequest.findById(jobId).select('customerId categoryId location status isHidden').lean();
   if (!job || !isJobOwner(job, customerId)) throw ApiError.notFound('Job not found.');
   if (job.status !== JOB_STATUS.OPEN) throw ApiError.conflict('Recommendations are shown only while the job is open.');
+  if (job.isHidden) throw ApiError.conflict('This job was hidden by the administrator.'); // D-70
   return recommendForJob(job);
 }

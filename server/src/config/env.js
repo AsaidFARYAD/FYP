@@ -49,6 +49,11 @@ export const env = {
   get uploadPrivateDir() { return serverPath(read('UPLOAD_PRIVATE_DIR', 'storage/uploads/private')); },
 
   get aiTimeoutMs() { return toNumber(process.env.AI_TIMEOUT_MS, 3000); },
+
+  // REL-2, D-69: nightly mongodump export, the last BACKUP_KEEP copies are kept.
+  get backupEnabled() { return read('BACKUP_ENABLED', 'false') === 'true'; },
+  get backupDir() { return serverPath(read('BACKUP_DIR', 'storage/backups')); },
+  get backupKeep() { return toNumber(process.env.BACKUP_KEEP, 14); },
 };
 
 // Variables the server cannot start without.

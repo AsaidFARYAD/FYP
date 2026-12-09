@@ -18,3 +18,8 @@ export async function update(req, res) {
   const category = await categoriesService.update(req.user.id, id, changes);
   res.json({ category });
 }
+
+export async function merge(req, res) {
+  const { id, ...data } = req.valid;
+  res.json({ merged: await categoriesService.merge(req.user.id, id, data) });
+}
