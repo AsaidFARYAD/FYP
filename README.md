@@ -111,4 +111,8 @@ API reference: [docs/api/README.md](docs/api/README.md) (every endpoint, Increme
 | `npm run backup` | Copies the database with `mongodump` and keeps the newest 14 copies; nightly when `BACKUP_ENABLED=true` |
 | `npm run dev:verify-provider -- <email>`, `npm run dev:approve-shop -- <email>` | Development shortcuts that verify a provider or approve a shop (by the account's email) without the admin pages |
 
+## Deployment
+
+Render (two free web services) and MongoDB Atlas, set up from [render.yaml](render.yaml). Step-by-step guide: [docs/deployment.md](docs/deployment.md). To try production mode locally: build the client, then start the API with `NODE_ENV=production` and `CLIENT_DIST_DIR=../client/dist` (launch entry `server-prod`, port 5050).
+
 Requirement-by-requirement status: [docs/test-reports/final-requirements-check.md](docs/test-reports/final-requirements-check.md). Progress and commits: [PROJECT_PROCESS.md](PROJECT_PROCESS.md).

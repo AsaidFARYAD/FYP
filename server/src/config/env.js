@@ -25,6 +25,9 @@ export const env = {
   get isProduction() { return this.nodeEnv === 'production'; },
   get port() { return toNumber(process.env.PORT, 5000); },
   get clientOrigin() { return read('CLIENT_ORIGIN', 'http://localhost:5173'); },
+  // Production (D-78): the folder of the built React app, served by the API itself.
+  // Empty in development, where Vite serves the client.
+  get clientDistDir() { const dir = read('CLIENT_DIST_DIR'); return dir ? serverPath(dir) : ''; },
 
   get mongodbUri() { return read('MONGODB_URI'); },
 

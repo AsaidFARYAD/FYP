@@ -2,6 +2,7 @@
 //   security headers -> CORS -> rate limiter -> JSON body
 //   -> (per route) JWT authentication -> role guard -> input validation -> handler
 //   -> not found -> error handler
+import path from 'node:path';
 import express from 'express';
 import { env } from './config/env.js';
 import { databaseState } from './database/connect.js';
@@ -56,6 +57,16 @@ export function createApp() {
   app.use('/api/reports', createReportsRouter());
   app.use('/api/admin/categories', createAdminCategoriesRouter());
   app.use('/api/admin', createAdminRouter()); // queues, moderation, stats, model, settings (Module 9)
+
+  // Production (D-78): serve the built React app from the same address, so the
+  // browser's /api calls need no proxy. Any other GET page path gets index.html and
+  // React Router shows the page. /api and /uploads keep their own 404 answers.
+  if (env.clientDistDir) {
+    app.use(express.static(env.clientDistDir, { index: false }));
+    app.get(/^\/(?!api\/|uploads\/).*/, (req, res) => {
+      res.sendFile(path.join(env.clientDistDir, 'index.html'));
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

@@ -1,0 +1,64 @@
+# Render Blueprint (D-78): two free web services. The database is MongoDB Atlas.
+# Step-by-step guide: docs/deployment.md
+#
+#   community-hub-api  the Express API, which also serves the built React app
+#   community-hub-ai   the Python AI service, reached by the API over HTTPS with X-API-Key
+#
+# Values marked "sync: false" are typed into Render's form when the Blueprint is created.
+# Free web services cannot receive private-network traffic, so the API calls the
+# AI service at its public https address, protected by the shared API key (CI-3).
+
+services:
+  - type: web
+    name: community-hub-ai
+    runtime: python
+    plan: free
+    rootDir: ai-service
+    # Trains a first model from the development sample (later: the collected dataset, D-50).
+    buildCommand: pip install -r requirements.txt && python -m app.training.train
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: AI_SERVICE_API_KEY
+        generateValue: true
+
+  - type: web
+    name: community-hub-api
+    runtime: node
+    plan: free
+    # Built from the repository root: the client is built first, then the API serves it.
+    buildCommand: npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server --omit=dev
+    startCommand: npm run start:prod --prefix server
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_DIST_DIR
+        value: ../client/dist
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 24h
+      - key: AI_SERVICE_API_KEY
+        fromService:
+          name: community-hub-ai
+          type: web
+          envVarKey: AI_SERVICE_API_KEY
+      - key: AI_TIMEOUT_MS
+        value: "3000"
+      - key: MONGODB_URI
+        sync: false
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false

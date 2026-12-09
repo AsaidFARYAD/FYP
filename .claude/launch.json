@@ -46,6 +46,15 @@
         "--strictPort"
       ],
       "port": 4173
+    },
+    {
+      "name": "server-prod",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd server && set NODE_ENV=production&& set CLIENT_DIST_DIR=../client/dist&& set CLIENT_ORIGIN=http://localhost:5050&& set PORT=5050&& node --env-file=.env src/server.js"
+      ],
+      "port": 5050
     }
   ]
 }
