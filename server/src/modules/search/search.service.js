@@ -9,9 +9,9 @@
 // services they offer. When no service is chosen, the AI service also maps the text
 // to a category (FR-2.2, D-56), so "bijli ka kaam" finds electricians.
 import mongoose from 'mongoose';
-import { ProviderProfile, Category, Setting } from '../../models/index.js';
+import { ProviderProfile, Category, Setting, User } from '../../models/index.js';
 import { COLLECTIONS } from '../../constants/collections.js';
-import { ACCOUNT_STATUS, CATEGORY_TYPE, VERIFICATION_STATUS } from '../../constants/enums.js';
+import { ACCOUNT_STATUS, CATEGORY_TYPE, ROLES, VERIFICATION_STATUS } from '../../constants/enums.js';
 import { escapeRegex, fromGeoPoint, toGeoPoint } from '../../utils/geo.js';
 import { publicUrl } from '../../utils/fileStorage.js';
 import { BAYES_PRIOR_COUNT, platformMeanRating } from '../matching/rating.js';
@@ -47,6 +47,16 @@ export async function searchProviders(params) {
   const { lat, lng, sort = 'best', page = 1 } = params;
   const hasPoint = lat !== undefined && lng !== undefined;
   const filter = await buildFilter(params);
+  // FR-2.3: only active accounts. The few provider accounts that are not active are
+  // read first and left out in the profile query itself, so the account join below is
+  // done only for the cards on one page (D-77, found by the PER-4 check).
+  const inactive = await User.find({ role: ROLES.PROVIDER, status: { $ne: ACCOUNT_STATUS.ACTIVE } }).distinct('_id');
+  filter.userId = { $nin: inactive };
+  // Without a map point, a typed area name matches the provider's area (D-34).
+  if (!hasPoint && params.area) {
+    const inArea = await User.find({ role: ROLES.PROVIDER, area: new RegExp(escapeRegex(params.area), 'i') }).distinct('_id');
+    filter.userId.$in = inArea;
+  }
   const settings = await Setting.findOne().select('defaultRadiusKm').lean();
   const radiusKm = params.radiusKm ?? settings?.defaultRadiusKm ?? 10;
   const mean = await platformMeanRating();
@@ -74,18 +84,7 @@ export async function searchProviders(params) {
     pipeline.push({ $match: { ...filter, serviceLocation: { $exists: true } } });
   }
 
-  // 2. Only providers whose account is active (FR-2.3).
-  pipeline.push(
-    { $lookup: { from: COLLECTIONS.USERS, localField: 'userId', foreignField: '_id', as: 'user' } },
-    { $unwind: '$user' },
-    { $match: { 'user.status': ACCOUNT_STATUS.ACTIVE } }
-  );
-  // Without a map point, a typed area name matches the provider's area (D-34).
-  if (!hasPoint && params.area) {
-    pipeline.push({ $match: { 'user.area': new RegExp(escapeRegex(params.area), 'i') } });
-  }
-
-  // 3. Sort (FR-2.4). "Best match" uses the Bayesian rating, then distance, the same
+  // 2. Sort (FR-2.4). "Best match" uses the Bayesian rating, then distance, the same
   //    order the SDD uses when the AI ranker is not available (FR-6.7).
   pipeline.push({
     $addFields: {
@@ -104,16 +103,20 @@ export async function searchProviders(params) {
   }[sort];
   pipeline.push({ $sort: sortStage });
 
-  // 4. One page of results plus the total count.
-  pipeline.push(
-    { $lookup: { from: COLLECTIONS.CATEGORIES, localField: 'categoryIds', foreignField: '_id', as: 'categories' } },
-    {
-      $facet: {
-        results: [{ $skip: (page - 1) * PAGE_SIZE }, { $limit: PAGE_SIZE }],
-        total: [{ $count: 'count' }],
-      },
-    }
-  );
+  // 3. One page of results plus the total count. The account (name, area) and the
+  //    category names are looked up only for the cards on this page (D-77).
+  pipeline.push({
+    $facet: {
+      results: [
+        { $skip: (page - 1) * PAGE_SIZE },
+        { $limit: PAGE_SIZE },
+        { $lookup: { from: COLLECTIONS.USERS, localField: 'userId', foreignField: '_id', as: 'user' } },
+        { $unwind: '$user' },
+        { $lookup: { from: COLLECTIONS.CATEGORIES, localField: 'categoryIds', foreignField: '_id', as: 'categories' } },
+      ],
+      total: [{ $count: 'count' }],
+    },
+  });
 
   const [{ results, total }] = await ProviderProfile.aggregate(pipeline);
   return {

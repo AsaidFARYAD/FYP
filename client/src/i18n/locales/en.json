@@ -107,9 +107,6 @@
     "retry": "Try again"
   },
   "providers": {
-    "title": "Recommended near you",
-    "subtitle": "Ranked by distance, rating and reliability.",
-    "sample": "Sample providers for design preview",
     "visitCharge": "visit charge",
     "viewProfile": "View profile",
     "verified": "Verified",
@@ -120,7 +117,10 @@
     "rating": "Rating {{score}} out of 5",
     "off": "Off today",
     "noReviews": "No reviews yet",
-    "notVerified": "Not verified"
+    "notVerified": "Not verified",
+    "topTitle": "Top-rated providers",
+    "topSubtitle": "Verified providers with the best ratings. Search to see who covers your area.",
+    "seeAll": "See all providers"
   },
   "reasons": {
     "exactMatchClose": "exact category match, very close to you",

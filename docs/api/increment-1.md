@@ -33,4 +33,4 @@ Error format, used everywhere:
 | `POST /api/admin/categories` | Admin | `name, type`, optional `nameUrdu, keywords[], relatedIds[]` | `201 { category }`, logged in `adminLogs` |
 | `PATCH /api/admin/categories/:id` | Admin | any of `name, nameUrdu, type, keywords, relatedIds, isActive`, optional `reason` | `200 { category }`, logged in `adminLogs` |
 
-Non-admins get `403`, and requests without a valid token get `401`. Categories are never deleted, only deactivated (`isActive: false`). Merging waits for open item O-15.
+Non-admins get `403`, and requests without a valid token get `401`. Categories are never deleted, only deactivated (`isActive: false`). Merging is described in [README.md](README.md) (Increment 6, D-68).

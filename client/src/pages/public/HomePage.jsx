@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 import SearchBar from '../../components/providers/SearchBar.jsx';
 import CategoryGrid from '../../components/providers/CategoryGrid.jsx';
 import ProviderCard from '../../components/providers/ProviderCard.jsx';
-import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Icon from '../../components/ui/Icon.jsx';
-import { PREVIEW_PROVIDERS } from './previewProviders.js';
+import { searchProviders } from '../../api/search.js';
+import { useLoad } from '../../hooks/useLoad.js';
 import { useServiceCategories } from '../../hooks/useServiceCategories.js';
 import heroPhoto from '../../assets/photos/electrician.jpg';
 import joinPhoto from '../../assets/photos/carpenter.jpg';
@@ -32,6 +32,9 @@ function SectionHeading({ title, subtitle, children }) {
 export default function HomePage() {
   const { t } = useTranslation();
   const categoryState = useServiceCategories(); // shared by the search bar and the grid
+  // The four best-rated verified providers (Bayesian rating, BR-3), from the normal search.
+  const top = useLoad(() => searchProviders({ verified: true, sort: 'best' }), []);
+  const topProviders = top.status === 'ready' ? top.data.providers.slice(0, 4) : [];
   return (
     <>
       {/* Hero */}
@@ -74,15 +77,17 @@ export default function HomePage() {
         <CategoryGrid state={categoryState} />
       </section>
 
-      {/* Recommended providers (sample data until Increment 2) */}
-      <section className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 lg:px-8">
-        <SectionHeading title={t('providers.title')} subtitle={t('providers.subtitle')}>
-          <Badge tone="neutral">{t('providers.sample')}</Badge>
-        </SectionHeading>
-        <div className="grid gap-4 xl:grid-cols-2">
-          {PREVIEW_PROVIDERS.map((p) => <ProviderCard key={p.id} provider={p} />)}
-        </div>
-      </section>
+      {/* Top-rated providers: real search results; hidden while there are none */}
+      {topProviders.length > 0 && (
+        <section className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-16 lg:px-8">
+          <SectionHeading title={t('providers.topTitle')} subtitle={t('providers.topSubtitle')}>
+            <Button to="/search" variant="secondary" icon="arrow">{t('providers.seeAll')}</Button>
+          </SectionHeading>
+          <div className="grid gap-4 xl:grid-cols-2">
+            {topProviders.map((p) => <ProviderCard key={p.id} provider={p} />)}
+          </div>
+        </section>
+      )}
 
       {/* Join band */}
       <section className="mx-auto max-w-[1280px] px-5 pb-16 lg:px-8">

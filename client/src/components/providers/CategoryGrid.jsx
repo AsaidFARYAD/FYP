@@ -5,13 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { categoryName } from '../../utils/format.js';
 import { buildSearchQuery } from '../../utils/searchQuery.js';
 import Button from '../ui/Button.jsx';
-import ac from '../../assets/photos/ac.jpg';
-import electrician from '../../assets/photos/electrician2.jpg';
-import plumber from '../../assets/photos/plumber.jpg';
-import tailor from '../../assets/photos/tailor.jpg';
-import mechanic from '../../assets/photos/mechanic.jpg';
-import painter from '../../assets/photos/painter.jpg';
-import carpenter from '../../assets/photos/carpenter.jpg';
+import ac from '../../assets/photos/tiles/ac.jpg';
+import electrician from '../../assets/photos/tiles/electrician2.jpg';
+import plumber from '../../assets/photos/tiles/plumber.jpg';
+import tailor from '../../assets/photos/tiles/tailor.jpg';
+import mechanic from '../../assets/photos/tiles/mechanic.jpg';
+import painter from '../../assets/photos/tiles/painter.jpg';
+import carpenter from '../../assets/photos/tiles/carpenter.jpg';
 
 // Photos are matched by the seeded English category name (server seed serviceCategories.js).
 const PHOTOS = {

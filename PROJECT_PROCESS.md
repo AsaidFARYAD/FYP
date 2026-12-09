@@ -15,13 +15,15 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; retraining from the admin page was added in Increment 6 (D-73) |
 | Increment 5: Shops and trust | Done: backend, pages, browser check, Postman. Decisions D-58 to D-67 |
 | **Increment 6: Administration** | **Done.** Decisions D-68 to D-76. Backend (queues, moderation, accounts, merge, statistics, retraining, settings, log, backup), eight admin pages in EN/UR/HI, browser check, Postman 113/113 |
-| Tests (2026-12-09) | Server 182/182 with the test database (71 without it); AI service 34/34; client 41/41; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 6 admin pages and tests (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| **Final requirements check** | **Done** (D-77): every SDD requirement checked, report in docs/test-reports/final-requirements-check.md. Open: collected dataset (AI-1/AI-2), deployment items, a short user test (USE-1/2), other browsers (COMP-1), FR-2.6 (a "could") |
+| Tests (2026-12-09) | Server 183/183 with the test database (71 without it); AI service 35/35; client 41/41; production build succeeds; `npm run perf:check` passes |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: final requirements check (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-09 | Increment 6 admin pages, translations, browser fixes, Postman collection and report |
+| latest | 2026-12-09 | Final requirements check: PER-2 limit, performance script and search speed, real top-rated providers on the home page, 360 px top bar, contrast, API reference, report |
+| `a5371ca` | 2026-12-09 | Increment 6 admin pages, translations, browser fixes, Postman collection and report |
 | `6651bec` | 2026-12-09 | Increment 6 backend: queues, moderation, accounts, merge, stats, retraining, settings, log, backup, D-76 |
 | `daa76de` | 2026-12-09 | Increment 6 decisions D-68 to D-75 |
 | `d8fee10` | 2026-12-09 | Increment 5 pages, browser check, Postman collection and report, D-67 |
@@ -545,3 +547,22 @@ With the dev Postman accounts, the API, the AI service and the website running l
 
 **Still open:** the collected dataset (D-50) for AI-1/AI-2; deployment (production storage and backups, D-69); seeding the real admin account (`npm run seed:admin`) on the deployed database.
 
+## Final requirements check (2026-12-09)
+
+Every requirement ID in the SDD (61 functional, 10 business rules and about 50 non-functional and interface requirements) was checked against the code and the tests. The full table with the evidence for each one is in [docs/test-reports/final-requirements-check.md](docs/test-reports/final-requirements-check.md). Decision D-77 records what changed.
+
+**Found and fixed:**
+1. **PER-2:** the SDD asks for ranking of up to 500 providers, but the AI service accepted only 200, so with more providers the app quietly used the plain sort. The limit is now 500 and Express sends the nearest 500 (1 new AI test that also checks the 2-second limit).
+2. **Performance was never measured.** `npm run perf:check` now builds a throw-away database with 10,000 generated providers (SCA-2), starts the API inside the script and measures PER-1, PER-2 and PER-4. Each simulated member uses its own forwarded address, so the rate limit sees different people, as on the real host.
+3. **Search under load:** with 100 members at once, a search without a chosen service took 17 s, because the account of every provider in the area was joined before one page was cut out. Now the few non-active accounts are read first and left out in the profile query, and account and category details are joined only for the 20 cards shown: 2.2 s, with the same results (1 new test that a suspended provider is left out and not counted).
+4. **The home page still showed made-up sample providers** from the design preview. It now shows the four best-rated verified providers from the normal search and hides the section when there are none. The category tiles use 480 px copies of the photos, so the home page loads 2 photos instead of 8 (about 1.2 MB less).
+5. **COMP-2:** on a 360 px phone the top bar of every signed-in page was 44 px too wide; spacing and the logo text are smaller on narrow screens only. Checked: all public pages and 21 signed-in pages, in English, Urdu and Hindi.
+6. **USE-5:** the green text of the "Available" badge had a contrast of 4.22:1 (needs 4.5:1); it now uses the darker green (6.93:1).
+7. **MAIN-3:** only Increment 1's API was documented; [docs/api/README.md](docs/api/README.md) now lists every endpoint of Increments 2 to 6 and the AI service, checked against the routes, validators and controllers.
+8. Reports got two indexes (admin queue, BR-10 count). `vite preview` got the same `/api` proxy as the dev server, so the production build can be checked locally (launch entry `client-build`).
+
+**Performance (local machine, 10,000 providers):** PER-1 95% of searches within 0.7 s (limit 3 s); PER-2 prediction within 28 ms (limit 1 s), ranking 500 providers within 64 ms (limit 2 s); PER-4 100 members at once, 500 requests, 0 errors. PER-3 (home page on a phone over 4G) and the 4G part of PER-1 can only be measured after deployment.
+
+**Tests after the check:** server 183/183 with the test database (71 without), AI service 35/35, client 41/41, production build succeeds.
+
+**Still open:** the collected dataset for AI-1/AI-2 (D-50); deployment (HTTPS, MongoDB Atlas, backup storage, availability, PER-3); a short test with 3–5 first-time users for USE-1/USE-2; a check in Firefox, Safari and on a real phone (COMP-1); FR-2.6, a "could" that was not built.

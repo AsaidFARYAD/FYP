@@ -79,6 +79,22 @@ def test_recommend_needs_the_key_and_valid_input(client):
     assert client.post("/recommend", json=bad, headers=HEADERS).status_code == 422
 
 
+def test_recommend_ranks_500_providers_within_2_seconds(client):
+    """PER-2: ranking of up to 500 providers within 2 seconds; more than 500 is refused."""
+    import time
+    many = [{"id": f"p{i}", "skillMatch": 1 if i % 2 else 0.5, "distanceKm": i % 10, "ratingAvg": (i % 5) + 0.5,
+             "ratingCount": i % 30, "reliability": (i % 10) / 10, "availability": "available" if i % 3 else "busy"}
+            for i in range(500)]
+    start = time.perf_counter()
+    response = client.post("/recommend", json=recommend_body(candidates=many), headers=HEADERS)
+    elapsed = time.perf_counter() - start
+    assert response.status_code == 200
+    assert len(response.json()["ranked"]) == 500
+    assert elapsed < 2, f"took {elapsed:.2f} s"
+    too_many = many + [{**many[0], "id": "p500"}]
+    assert client.post("/recommend", json=recommend_body(candidates=too_many), headers=HEADERS).status_code == 422
+
+
 # ---- /retrain (FR-6.6, D-73) ----
 
 def retrain_client(tmp_path, csv="data/raw/dev-sample.csv"):

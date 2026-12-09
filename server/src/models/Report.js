@@ -22,4 +22,7 @@ const reportSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// The admin queue (by status, oldest first) and the BR-10 count (owner, upheld, last 30 days).
+reportSchema.index({ status: 1, createdAt: 1 });
+reportSchema.index({ ownerId: 1, status: 1, handledAt: -1 });
 export const Report = mongoose.model('Report', reportSchema, COLLECTIONS.REPORTS);

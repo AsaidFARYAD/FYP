@@ -31,6 +31,21 @@
         "cd ai-service && .venv\\Scripts\\python.exe -m uvicorn app.main:app --env-file .env --host 127.0.0.1 --port 8000"
       ],
       "port": 8000
+    },
+    {
+      "name": "client-build",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "preview",
+        "--prefix",
+        "client",
+        "--",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
     }
   ]
 }

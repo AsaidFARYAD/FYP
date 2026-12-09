@@ -3,7 +3,7 @@ import Icon from './Icon.jsx';
 
 const TONES = {
   verified: { cls: 'bg-forest-tint text-forest', icon: 'verified' },
-  available: { cls: 'bg-forest-tint text-success', dot: 'bg-success' },
+  available: { cls: 'bg-forest-tint text-forest', dot: 'bg-success' },
   busy: { cls: 'bg-saffron-tint text-warning', icon: 'clock' },
   neutral: { cls: 'bg-sunken text-stone' },
 };

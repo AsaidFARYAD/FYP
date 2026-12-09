@@ -21,6 +21,7 @@ import { callAi } from './aiClient.js';
 import { BAYES_PRIOR_COUNT, bayesianRating, platformMeanRating } from './rating.js';
 
 const MAX_RECOMMENDED = 10; // D-54
+const MAX_RANKED_CANDIDATES = 500; // PER-2, D-77: the nearest 500 eligible providers are ranked
 const DEFAULTS = { weights: { w1: 0.35, w2: 0.25, w3: 0.2, w4: 0.1, w5: 0.1 }, confidenceThreshold: 0.6, dMaxKm: 10 };
 
 async function aiSettings() {
@@ -101,6 +102,8 @@ export async function eligibleCandidates(job) {
     { $lookup: { from: COLLECTIONS.USERS, localField: 'userId', foreignField: '_id', as: 'user' } },
     { $unwind: '$user' },
     { $match: { 'user.status': ACCOUNT_STATUS.ACTIVE, userId: { $ne: job.customerId } } },
+    // $geoNear sorts nearest first; the AI service ranks at most 500 (PER-2, D-77).
+    { $limit: MAX_RANKED_CANDIDATES },
   ]);
   const jobService = String(job.categoryId);
   return rows.map((p) => ({

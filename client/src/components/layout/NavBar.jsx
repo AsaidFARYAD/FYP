@@ -26,7 +26,7 @@ export default function NavBar({ role = ROLES.GUEST, unread = 0 }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/95 backdrop-blur">
-      <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-6 px-5 lg:px-8">
+      <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:gap-6 sm:px-5 lg:px-8">
         <Logo />
 
         <nav aria-label={t('nav.main')} className="hidden xl:block">
@@ -37,7 +37,7 @@ export default function NavBar({ role = ROLES.GUEST, unread = 0 }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           <div className="hidden sm:block"><LanguageSwitcher /></div>
           {guest ? (
             <div className="hidden items-center gap-2 sm:flex">

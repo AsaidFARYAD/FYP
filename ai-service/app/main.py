@@ -73,7 +73,8 @@ class RecommendRequest(BaseModel):
     dMaxKm: float = Field(gt=0)
     meanRating: float = Field(ge=0, le=5)
     priorCount: float = Field(ge=0)
-    candidates: list[CandidateIn] = Field(max_length=200)
+    # PER-2: up to 500 providers are ranked (Express sends the nearest 500, D-77).
+    candidates: list[CandidateIn] = Field(max_length=500)
 
 
 class SampleIn(BaseModel):

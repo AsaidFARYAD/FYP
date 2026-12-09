@@ -176,6 +176,16 @@ describe('Increment 2 APIs with database', { skip: dbSkipReason }, () => {
       assert.ok(ids(withPoint).includes(farSmallRadius.profileId), 'the point wins over the area text');
     });
 
+    test('a suspended provider is left out, and the total counts only active ones (FR-2.3, D-77)', async () => {
+      const before = await search({ categoryId: String(wiring._id), ...BASE });
+      await User.updateOne({ _id: near.id }, { $set: { status: 'suspended' } });
+      const during = await search({ categoryId: String(wiring._id), ...BASE });
+      assert.ok(!ids(during).includes(near.profileId));
+      assert.equal(during.body.total, before.body.total - 1);
+      await User.updateOne({ _id: near.id }, { $set: { status: 'active' } });
+      assert.ok(ids(await search({ categoryId: String(wiring._id), ...BASE })).includes(near.profileId));
+    });
+
     test('keywords match skills and service keywords; special characters are safe', async () => {
       assert.ok(ids(await search({ q: 'ceiling', ...BASE })).includes(near.profileId));
       const byCategoryKeyword = await search({ q: 'BIJLI', ...BASE });
