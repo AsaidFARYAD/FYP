@@ -9,6 +9,9 @@ export const fetchPublicProfile = (id) => api.get(`/providers/${id}`).then((r) =
 export const setAvailability = (availability) =>
   api.patch('/providers/me/availability', { availability }).then((r) => r.data.profile);
 
+// FR-4.5: this month's jobs, reviews and reliability.
+export const fetchMonthlySummary = () => api.get('/providers/me/summary').then((r) => r.data.summary);
+
 // Files are sent as multipart form data. Field names match the server routes.
 function formWith(field, files) {
   const form = new FormData();

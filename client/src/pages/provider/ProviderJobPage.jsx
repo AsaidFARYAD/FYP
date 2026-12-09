@@ -9,6 +9,7 @@ import { useLoad } from '../../hooks/useLoad.js';
 import { formatDateTime, formatPrice } from '../../utils/format.js';
 import { MAX_RUPEES, validateOffer } from '../../utils/jobValidation.js';
 import { ContactCard, JobDetails, PageMessage, StatusHistory } from '../../components/jobs/JobParts.jsx';
+import JobMessages from '../../components/jobs/JobMessages.jsx';
 import CancelJobForm from '../../components/jobs/CancelJobForm.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -190,6 +191,7 @@ export default function ProviderJobPage() {
         <CancelJobForm jobId={j.id} warning={t('providerJob.cancelWarning')} onDone={(next) => update(next, 'jobs.cancel.done')} />
       )}
 
+      {isParty && <JobMessages jobId={j.id} unread={j.unreadMessages} />}
       {isParty && <StatusHistory history={j.statusHistory} />}
     </div>
   );

@@ -2,6 +2,7 @@
 // needs, because Postman cannot click an email link or act as the administrator:
 //   - a customer with a verified email (FR-1.3: posting jobs needs one)
 //   - two verified providers with a profile in Vehari (BR-1: only verified providers send offers)
+//   - a shop owner, for Increment 5 (the shop itself is created by the collection, D-61)
 // The accounts use fixed test emails (postman3.*@example.com). Running the script again
 // first removes the old ones with their jobs, offers, notifications and job photos.
 // It refuses to run when NODE_ENV is "production".
@@ -12,6 +13,7 @@ import bcrypt from 'bcrypt';
 import { withDatabase } from './lib/withDatabase.js';
 import {
   User, ProviderProfile, Category, JobRequest, Offer, Notification, TrainingSample,
+  Shop, CatalogueItem, Review, Report, Message,
 } from '../src/models/index.js';
 import { deleteImage } from '../src/utils/fileStorage.js';
 import { CATEGORY_TYPE, ROLES, SAMPLE_SOURCE, VERIFICATION_STATUS } from '../src/constants/enums.js';
@@ -26,6 +28,7 @@ const ACCOUNTS = [
   { key: 'customer', name: 'Postman Customer', email: 'postman3.customer@example.com', phone: '03990000301', role: ROLES.USER },
   { key: 'providerA', name: 'Postman Provider A', email: 'postman3.provider.a@example.com', phone: '03990000302', role: ROLES.PROVIDER, lat: 30.045 },
   { key: 'providerB', name: 'Postman Provider B', email: 'postman3.provider.b@example.com', phone: '03990000303', role: ROLES.PROVIDER, lat: 30.072 },
+  { key: 'shopOwner', name: 'Postman Shop Owner', email: 'postman3.shop@example.com', phone: '03990000304', role: ROLES.SHOP_OWNER },
 ];
 const VEHARI_LNG = 72.35;
 
@@ -35,14 +38,23 @@ async function removeAccounts() {
   const jobs = await JobRequest.find({ customerId: { $in: ids } }).select('photos').lean();
   for (const job of jobs) for (const photo of job.photos ?? []) await deleteImage(photo);
   await Offer.deleteMany({ $or: [{ jobId: { $in: jobs.map((j) => j._id) } }, { providerId: { $in: ids } }] });
+  await Message.deleteMany({ jobId: { $in: jobs.map((j) => j._id) } });
   await JobRequest.deleteMany({ _id: { $in: jobs.map((j) => j._id) } });
+  // Increment 5: the shop with its images and items, and reviews and reports by or about the accounts.
+  const shops = await Shop.find({ ownerId: { $in: ids } }).lean();
+  const items = await CatalogueItem.find({ shopId: { $in: shops.map((s) => s._id) } }).lean();
+  for (const path of [...shops.flatMap((s) => [s.logo, ...(s.photos ?? [])]), ...items.map((i) => i.picture)]) await deleteImage(path);
+  await CatalogueItem.deleteMany({ shopId: { $in: shops.map((s) => s._id) } });
+  await Review.deleteMany({ $or: [{ reviewerId: { $in: ids } }, { providerId: { $in: ids } }, { shopId: { $in: shops.map((s) => s._id) } }] });
+  await Report.deleteMany({ $or: [{ reporterId: { $in: ids } }, { ownerId: { $in: ids } }] });
+  await Shop.deleteMany({ _id: { $in: shops.map((s) => s._id) } });
   // Each posted job also became a training sample (FR-6.5). Samples do not point back
   // to their job, but every job the Postman collections post starts with "Postman test:".
   await TrainingSample.deleteMany({ source: SAMPLE_SOURCE.USER, text: /^Postman test:/ });
   await Notification.deleteMany({ userId: { $in: ids } });
   await ProviderProfile.deleteMany({ userId: { $in: ids } });
   await User.deleteMany({ _id: { $in: ids } });
-  console.log(`Removed ${ids.length} Postman accounts, ${jobs.length} jobs and their offers and notifications.`);
+  console.log(`Removed ${ids.length} Postman accounts, ${jobs.length} jobs, ${shops.length} shops and their offers, reviews and notifications.`);
 }
 
 await withDatabase(async () => {
@@ -68,5 +80,5 @@ await withDatabase(async () => {
       });
     }
   }
-  console.log(`Created the Postman customer and two verified providers (service: ${category.name}). Password: ${PASSWORD}`);
+  console.log(`Created the Postman customer, two verified providers and a shop owner (service: ${category.name}). Password: ${PASSWORD}`);
 });

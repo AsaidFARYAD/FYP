@@ -13,15 +13,16 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
 | **Increment 3: Jobs and offers** | **Done.** Backend (jobs, offers, hiring, direct requests, status, cancellation, notifications, scheduler), pages, browser check, Postman 113/113. Open: two accepts at the very same moment are not tested; recommended providers for a direct request come with Increment 4 (D-46) |
 | **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; `/retrain` comes with Increment 6 (D-51) |
-| Increment 5: Shops and trust | Decisions D-58 to D-66. Backend built and tested (server 160/160 with the test database). Next: pages, browser check, Postman |
+| Increment 5: Shops and trust | Done: backend, pages, browser check, Postman. Decisions D-58 to D-67 |
 | Increment 6: Administration | Not started. Needs answers to O-15, O-16 |
 | Tests (2026-12-09) | Server 128/128 with the test database (57 without it); AI service 29/29; client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 5 backend (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 5 pages and tests (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-09 | Increment 5 backend: shops, catalogue, promotions, shop search, reviews, reports, messages, email, monthly summary, D-66 |
+| latest | 2026-12-09 | Increment 5 pages, browser check, Postman collection and report, D-67 |
+| `deee58b` | 2026-12-09 | Increment 5 backend: shops, catalogue, promotions, shop search, reviews, reports, messages, email, monthly summary, D-66 |
 | `020368c` | 2026-12-09 | Increment 5 decisions D-58 to D-65 |
 | `5e67efb` | 2026-12-09 | Increment 4: AI engine, recommendations, fallback, availability, pages, tests, reports, D-50 to D-57 |
 | `de97abb` | 2026-12-08 | Increment 3 Postman tests (collection, accounts script, report, D-49) |
@@ -429,4 +430,39 @@ The team answered the open questions (all with the recommended option):
 
 **Tests:** server 160/160 with the test database (66 without it). New: `tests/unit/increment5-rules.test.js` (8: open/closed, abusive words, month range) and `tests/integration/increment5.test.js` (24). The test database was empty afterwards. The unit tests caught one bug before commit: the abusive-word pattern was written with a broken word-boundary pattern, so nothing matched; fixed.
 
-**Not yet done:** pages for shops, reviews, reports, messages and the summary; Postman collection; browser check; `dev:postman-accounts remove` does not yet delete shops and reviews (needed before the Increment 5 Postman run).
+### Pages (2026-12-09)
+| Page | Path | What it does |
+|---|---|---|
+| My shop | `/shop` | Create and edit the shop: type, description, phone, WhatsApp, opening times per day (unticked = closed), address, map point; status badge, Pending/Rejected/Suspended notices; logo and up to 6 photos |
+| Catalogue | `/shop/catalogue` | Add, edit (including availability and picture) and remove products and services |
+| Promotions | `/shop/promotions` | Post an offer with a last day; active and ended offers listed; remove |
+| Reviews | `/shop/reviews`, `/provider/reviews` | Reviews received, with one reply each |
+| Local shops | `/shops` | Search by keyword and shop type; list and map; click the map to search within 10 km |
+| Shop page | `/shops/:id` | Logo, open/closed badge, rating, Call / WhatsApp / Directions links (D-67), offers, catalogue, opening times, map, photos, reviews, write or edit a review, report |
+| Job pages | `/jobs/:id`, `/provider/jobs/:id` | Messages after hiring with an unread count; the customer rates the provider after confirmation, within 14 days |
+| Provider page | `/providers/:id` | Reviews with replies, report link |
+| Provider dashboard | `/provider` | This month's summary: jobs completed, rating, reliability |
+
+Navigation: the user's "Reviews" link became "Local shops"; providers and shop owners have "Reviews" (D-67). EN/UR/HI texts added for all of these.
+
+**Client tests:** 35/35 (new `tests/unit/shops.test.js`: opening-time form, shop checks, item and offer checks, WhatsApp/call/directions links). Build OK.
+
+### Browser check (2026-12-09, in-app browser, narrow window)
+With the Postman accounts:
+- shop owner: empty form shows field errors; shop created as Pending with three open days and a map point; logo, 2 photos and 2 items added (files made in the page, because the browser tool cannot pick files); offer posted ("until 20/12/2026", Showing); item marked Not available;
+- after `dev:approve-shop`: Local shops lists it ("Closed now", correct for a Wednesday that was not ticked); search "wiring" finds it by item; the shop page shows logo, links (`tel:`, `wa.me/92…`, OpenStreetMap directions), offer, catalogue, timings; no review form for the owner;
+- customer: a comment with an abusive word is refused with the message; the real review shows 4.0 (1) and the form switches to edit; a shop report is saved (reason stored in English);
+- a job taken through to confirmation: the customer's job page shows the review form and messages (opened automatically for 1 unread); review 5 stars; message sent;
+- Urdu: the job page is right-to-left with Urdu texts;
+- provider: dashboard summary "This month (12/2026)": 1 job, 5.0 (1), 100%; reply sent from Reviews; messages visible on the provider job page; the public profile shows the review and reply.
+
+Two fixes from the check: the reply label said "owner" also for providers (now "Reply"); the message box got an explicit label link. Only console error: the expected 400 of the abusive review.
+
+### Postman (2026-12-09)
+`docs/postman/increment-5.postman_collection.json`, 68 requests in 7 folders. Run A (folders 0–2): 26 requests, 36 assertions, 0 failed. After `dev:approve-shop`, run B (folders 0, 3–6): 49 requests, 71 assertions, 0 failed. Hiring and completion emails were printed in the API terminal. Report: `docs/test-reports/increment-5-postman.md`. `dev:postman-accounts` now also creates a shop owner and removes shops, items, images, reviews, reports and messages.
+
+**Tests at the end:** server 160/160 with the test database (66 without), client 35/35, AI service 29/29. Clean-up: the dev database has only the 23 categories and the settings document; uploads are empty; the browser token was removed.
+
+**Known small points (not bugs):** the Report link is also shown to the owner of the shop or profile; the server refuses that report with a clear message. Reviews of hidden content are not handled yet; hiding comes with moderation in Increment 6.
+
+**Next:** Increment 6 (administration), which needs answers to O-15 and O-16; the admin seed; the collected dataset for AI-1/AI-2.

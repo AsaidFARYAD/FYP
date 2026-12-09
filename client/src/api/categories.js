@@ -5,3 +5,9 @@ export async function fetchServiceCategories() {
   const { data } = await api.get('/categories', { params: { type: 'service' } });
   return data.categories;
 }
+
+// GET /api/categories?type=shop: active shop categories (D-60).
+export async function fetchShopCategories() {
+  const { data } = await api.get('/categories', { params: { type: 'shop' } });
+  return data.categories;
+}

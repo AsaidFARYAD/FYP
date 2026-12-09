@@ -9,6 +9,9 @@ import { acceptOffer, answerDirectRequest, changeJobStatus, fetchJob, fetchOffer
 import { useLoad } from '../../hooks/useLoad.js';
 import { formatDateTime, formatDistance, formatPrice } from '../../utils/format.js';
 import { ContactCard, JobDetails, PageMessage, StatusHistory } from '../../components/jobs/JobParts.jsx';
+import JobMessages from '../../components/jobs/JobMessages.jsx';
+import ReviewForm from '../../components/reviews/ReviewForm.jsx';
+import { fetchMyReview } from '../../api/reviews.js';
 import CancelJobForm from '../../components/jobs/CancelJobForm.jsx';
 import Recommendations from '../../components/jobs/Recommendations.jsx';
 import Alert from '../../components/ui/Alert.jsx';
@@ -135,6 +138,28 @@ function DirectRequestBox({ job, onChanged }) {
   );
 }
 
+const REVIEW_DAYS = 14; // BR-2, counted from confirmation (D-58)
+
+// FR-7.1: the customer rates the hired provider once, within 14 days of confirmation,
+// and may edit the review in that time.
+function ProviderReview({ job }) {
+  const { t } = useTranslation();
+  const mine = useLoad(() => fetchMyReview({ jobId: job.id }), [job.id]);
+  const [saved, setSaved] = useState(false);
+  const open = Date.now() - new Date(job.confirmedAt).getTime() <= REVIEW_DAYS * 24 * 60 * 60 * 1000;
+  if (mine.status !== 'ready') return null;
+  if (!open) return mine.data ? <Alert tone="info">{t('reviews.yourRating', { count: mine.data.rating })}</Alert> : null;
+  return (
+    <>
+      {saved && <Alert tone="success">{t('reviews.saved')}</Alert>}
+      <ReviewForm key={mine.data?.id ?? 'new'} target={{ targetType: 'provider', jobId: job.id }} existing={mine.data}
+        title={t(mine.data ? 'reviews.editTitle' : 'reviews.providerTitle', { name: job.provider?.name })}
+        text={t('reviews.providerText', { days: REVIEW_DAYS })}
+        onSaved={(review) => { mine.setData(review); setSaved(true); }} />
+    </>
+  );
+}
+
 export default function JobPage() {
   const { id } = useParams();
   const { t } = useTranslation();
@@ -191,6 +216,8 @@ export default function JobPage() {
       {job.status === 'Cancelled' && job.cancellation && (
         <Alert tone="info">{t(`jobs.cancelledBy.${job.cancellation.by}`)}: {job.cancellation.reason}</Alert>
       )}
+      {job.status === 'Completed' && job.confirmedAt && <ProviderReview job={job} />}
+      {job.provider && <JobMessages jobId={job.id} unread={job.unreadMessages} />}
 
       {job.status === 'Open' && job.visibility === 'direct' && <DirectRequestBox job={job} onChanged={(next) => update(next, 'direct.madePublic')} />}
       {showOffers && <OffersSection job={job} onHired={(next) => update(next, 'offers.hired')} />}

@@ -39,3 +39,7 @@ export const answerDirectRequest = (jobId, action) =>
 // action: 'start' | 'complete' | 'confirm' | 'cancel'
 export const changeJobStatus = (jobId, change) =>
   api.patch(`/jobs/${jobId}/status`, change).then((r) => r.data.job);
+
+// FR-8.3: messages between the customer and the hired provider.
+export const fetchMessages = (jobId) => api.get(`/jobs/${jobId}/messages`).then((r) => r.data);
+export const sendMessage = (jobId, text) => api.post(`/jobs/${jobId}/messages`, { text }).then((r) => r.data.message);

@@ -20,18 +20,20 @@ export const NAV_LINKS = Object.freeze({
     { key: 'search', to: '/search' },
     { key: 'postJob', to: '/jobs/new' },
     { key: 'myJobs', to: '/jobs' }, // offers are compared on each job's page (FR-3.3)
-    { key: 'reviews', to: '/reviews' },
+    { key: 'shops', to: '/shops' }, // reviews are written on the job and shop pages (FR-7.1, FR-7.2)
   ],
   provider: [
     { key: 'dashboard', to: '/provider' },
     { key: 'requests', to: '/provider/requests' },
     { key: 'profile', to: '/provider/profile' },
     { key: 'verification', to: '/provider/verification' },
+    { key: 'reviews', to: '/provider/reviews' },
   ],
   shop_owner: [
     { key: 'shopEditor', to: '/shop' },
     { key: 'catalogue', to: '/shop/catalogue' },
     { key: 'shopOffers', to: '/shop/promotions' },
+    { key: 'reviews', to: '/shop/reviews' },
   ],
   admin: [
     { key: 'verifications', to: '/admin/verifications' },
@@ -50,14 +52,6 @@ export function linksForRole(role) {
 export const SIGNED_IN = ['user', 'provider', 'shop_owner', 'admin'];
 
 export const PLANNED_PAGES = Object.freeze([
-  // Public pages
-  { path: '/shops', increment: 5, roles: null },
-  // User pages
-  { path: '/reviews', increment: 5, roles: ['user'] },
-  // Shop owner pages
-  { path: '/shop', increment: 5, roles: ['shop_owner'] },
-  { path: '/shop/catalogue', increment: 5, roles: ['shop_owner'] },
-  { path: '/shop/promotions', increment: 5, roles: ['shop_owner'] },
   // Admin pages
   { path: '/admin/verifications', increment: 6, roles: ['admin'] },
   { path: '/admin/reports', increment: 6, roles: ['admin'] },

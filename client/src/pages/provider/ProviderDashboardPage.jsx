@@ -1,10 +1,11 @@
 // Provider dashboard (FR-4.1, UC-07): open jobs in the provider's services and
 // service area, newest first. Only verified providers can send offers (BR-1).
-// The provider also sets Available, Busy or Off here (FR-4.4, D-57).
+// The provider also sets Available, Busy or Off here (FR-4.4, D-57) and sees this
+// month's summary (FR-4.5, D-64).
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchMatchingJobs } from '../../api/jobs.js';
-import { fetchMyProfile, setAvailability } from '../../api/providers.js';
+import { fetchMyProfile, setAvailability, fetchMonthlySummary } from '../../api/providers.js';
 import { useLoad } from '../../hooks/useLoad.js';
 import { formatPrice } from '../../utils/format.js';
 import { JobCard, PageMessage } from '../../components/jobs/JobParts.jsx';
@@ -53,6 +54,34 @@ function AvailabilitySwitch() {
   );
 }
 
+function Stat({ label, value }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-md bg-sunken px-4 py-3">
+      <dt className="text-sm text-stone">{label}</dt>
+      <dd className="ltr-nums text-2xl font-semibold text-ink">{value}</dd>
+    </div>
+  );
+}
+
+// FR-4.5: this month's confirmed jobs and reviews, and reliability since joining (BR-4).
+function MonthlySummary() {
+  const { t } = useTranslation();
+  const { status, data } = useLoad(fetchMonthlySummary, []);
+  if (status !== 'ready') return null; // no profile yet, or not loaded
+  const [year, month] = data.month.split('-').map(Number);
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border border-line bg-card p-4">
+      <h2 className="text-lg font-semibold text-ink">{t('summary.title', { month: `${String(month).padStart(2, '0')}/${year}` })}</h2>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        <Stat label={t('summary.completed')} value={data.completedJobs} />
+        <Stat label={t('summary.rating')} value={data.ratingCount ? `${data.ratingAvg.toFixed(1)} (${data.ratingCount})` : '–'} />
+        <Stat label={t('summary.reliability')} value={data.reliability == null ? '–' : `${Math.round(data.reliability * 100)}%`} />
+      </dl>
+      <p className="text-sm text-stone">{t('summary.note', { completed: data.completedJobsTotal, accepted: data.acceptedJobsTotal })}</p>
+    </section>
+  );
+}
+
 export default function ProviderDashboardPage() {
   const { t } = useTranslation();
   const { status, data, reload } = useLoad(fetchMatchingJobs, []);
@@ -71,6 +100,7 @@ export default function ProviderDashboardPage() {
       </header>
 
       <AvailabilitySwitch />
+      <MonthlySummary />
 
       {!data.profileComplete && (
         <Alert tone="info">

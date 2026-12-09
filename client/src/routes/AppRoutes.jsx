@@ -26,6 +26,13 @@ const ProviderDashboardPage = lazy(() => import('../pages/provider/ProviderDashb
 const ProviderWorkPage = lazy(() => import('../pages/provider/ProviderWorkPage.jsx'));
 const ProviderJobPage = lazy(() => import('../pages/provider/ProviderJobPage.jsx'));
 const NotificationsPage = lazy(() => import('../pages/account/NotificationsPage.jsx'));
+// Increment 5: shops, reviews
+const ShopsPage = lazy(() => import('../pages/public/ShopsPage.jsx'));
+const ShopPage = lazy(() => import('../pages/public/ShopPage.jsx'));
+const MyShopPage = lazy(() => import('../pages/shopOwner/MyShopPage.jsx'));
+const CataloguePage = lazy(() => import('../pages/shopOwner/CataloguePage.jsx'));
+const PromotionsPage = lazy(() => import('../pages/shopOwner/PromotionsPage.jsx'));
+const ReceivedReviewsPage = lazy(() => import('../pages/account/ReceivedReviewsPage.jsx'));
 import RequireRole from './RequireRole.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { homeForRole } from '../utils/validation.js';
@@ -62,6 +69,14 @@ export default function AppRoutes() {
         <Route path="provider/requests" element={<RequireRole roles={['provider']}><ProviderWorkPage /></RequireRole>} />
         <Route path="provider/jobs/:id" element={<RequireRole roles={['provider']}><ProviderJobPage /></RequireRole>} />
         <Route path="notifications" element={<RequireRole roles={SIGNED_IN}><NotificationsPage /></RequireRole>} />
+        {/* Increment 5: shops (FR-5.x), reviews and reports (FR-7.x) */}
+        <Route path="shops" element={<ShopsPage />} />
+        <Route path="shops/:id" element={<ShopPage />} />
+        <Route path="shop" element={<RequireRole roles={['shop_owner']}><MyShopPage /></RequireRole>} />
+        <Route path="shop/catalogue" element={<RequireRole roles={['shop_owner']}><CataloguePage /></RequireRole>} />
+        <Route path="shop/promotions" element={<RequireRole roles={['shop_owner']}><PromotionsPage /></RequireRole>} />
+        <Route path="shop/reviews" element={<RequireRole roles={['shop_owner']}><ReceivedReviewsPage /></RequireRole>} />
+        <Route path="provider/reviews" element={<RequireRole roles={['provider']}><ReceivedReviewsPage /></RequireRole>} />
         {PLANNED_PAGES.map(({ path, increment, roles }) => {
           let page = <ComingSoonPage increment={increment} />;
           if (roles) page = <RequireRole roles={roles}>{page}</RequireRole>;

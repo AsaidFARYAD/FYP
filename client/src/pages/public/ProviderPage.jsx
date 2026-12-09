@@ -1,6 +1,7 @@
 // Public provider profile, opened from search results (FR-2.5).
 // Shows no phone number or email: contact details are shared only after hiring (SEC-6).
-// "Request this provider" sends a direct request (FR-3.4, D-46). Reviews come in Increment 5.
+// "Request this provider" sends a direct request (FR-3.4, D-46). Reviews (FR-7.3) and a
+// report link (FR-7.6) are at the bottom.
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +16,8 @@ import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import Rating from '../../components/ui/Rating.jsx';
+import ReviewList from '../../components/reviews/ReviewList.jsx';
+import ReportButton from '../../components/reviews/ReportButton.jsx';
 
 function Fact({ label, children }) {
   return (
@@ -97,6 +100,7 @@ export default function ProviderPage() {
 
   const p = state.profile;
   const point = useMemo(() => p?.serviceLocation ?? null, [p]);
+  const reviewsKey = useMemo(() => ({ providerId: id }), [id]);
 
   if (state.status === 'loading') return <p className="px-5 py-24 text-center text-stone">{t('auth.working')}</p>;
   if (state.status !== 'ready') {
@@ -167,6 +171,13 @@ export default function ProviderPage() {
           <MapView point={point} circleKm={p.serviceRadiusKm} label={t('providerPage.serviceArea', { km: p.serviceRadiusKm })} className="h-72" />
         </section>
       )}
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-semibold text-ink">{t('reviews.title')}</h2>
+        <p className="text-sm text-stone">{t('reviews.providerNote')}</p>
+        <ReviewList target={reviewsKey} />
+      </section>
+      <ReportButton targetType="profile" targetId={p.id} />
     </div>
   );
 }
