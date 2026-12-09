@@ -47,3 +47,5 @@ Step 2 must be repeated before every run, because the run leaves the jobs it mad
 ## Test data
 
 The script makes `postman3.customer@example.com`, `postman3.provider.a@example.com` and `postman3.provider.b@example.com` (password `Postman123`, development database only). The run adds 3 jobs, 1 job photo, 2 offers and the notifications. `npm run dev:postman-accounts -- remove` deletes all of it. After the 08/12/2026 runs: 0 users, 0 profiles, 0 jobs, 0 offers, 0 notifications and no job photos were left.
+
+**Correction (09/12/2026):** the 08/12 check counted `jobrequests` and `providerprofiles`, names that do not exist (the collections are `jobRequests` and `providerProfiles`), so those two zeros proved nothing. On 09/12 every collection was checked by its real name and all were empty except the 15 categories and the settings document.

@@ -1,5 +1,6 @@
 // The customer's view of one job (FR-3.3 to FR-3.7, UC-08, UC-09):
 // compare offers and hire, follow a direct request, confirm completion, cancel.
+// While the job is open, recommended providers are shown (FR-6.3, FR-6.4).
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import { useLoad } from '../../hooks/useLoad.js';
 import { formatDateTime, formatDistance, formatPrice } from '../../utils/format.js';
 import { ContactCard, JobDetails, PageMessage, StatusHistory } from '../../components/jobs/JobParts.jsx';
 import CancelJobForm from '../../components/jobs/CancelJobForm.jsx';
+import Recommendations from '../../components/jobs/Recommendations.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Button from '../../components/ui/Button.jsx';
@@ -192,6 +194,9 @@ export default function JobPage() {
 
       {job.status === 'Open' && job.visibility === 'direct' && <DirectRequestBox job={job} onChanged={(next) => update(next, 'direct.madePublic')} />}
       {showOffers && <OffersSection job={job} onHired={(next) => update(next, 'offers.hired')} />}
+      {job.status === 'Open' && !job.directRequest && (
+        <Recommendations job={job} onRequested={(next) => update(next, 'postJob.directSent')} />
+      )}
 
       {['Open', 'Assigned'].includes(job.status) && (
         <CancelJobForm jobId={job.id} onDone={(next) => update(next, 'jobs.cancel.done')} />

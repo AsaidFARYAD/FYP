@@ -7,7 +7,7 @@
 import './setupEnv.js';
 import mongoose from 'mongoose';
 import {
-  User, Category, AdminLog, ProviderProfile, JobRequest, Offer, Notification,
+  User, Category, AdminLog, ProviderProfile, JobRequest, Offer, Notification, TrainingSample,
 } from '../../src/models/index.js';
 
 const uri = process.env.TEST_MONGODB_URI ?? '';
@@ -58,6 +58,8 @@ export async function cleanupAndDisconnect() {
   await Notification.deleteMany({ userId: { $in: ids } });
   await ProviderProfile.deleteMany({ userId: { $in: ids } });
   await User.deleteMany({ _id: { $in: ids } });
-  await Category.deleteMany({ name: new RegExp(`^${TEST_CATEGORY_PREFIX}`) });
+  const testCategories = await Category.find({ name: new RegExp(`^${TEST_CATEGORY_PREFIX}`) }).distinct('_id');
+  await TrainingSample.deleteMany({ categoryId: { $in: testCategories } });
+  await Category.deleteMany({ _id: { $in: testCategories } });
   await mongoose.disconnect();
 }

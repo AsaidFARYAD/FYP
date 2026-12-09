@@ -14,4 +14,5 @@ export class ApiError extends Error {
   static notFound(message = 'Not found') { return new ApiError(404, message); }
   static conflict(message, errors) { return new ApiError(409, message, errors); }
   static locked(message) { return new ApiError(423, message); }
+  static unavailable(message) { return new ApiError(503, message); }
 }

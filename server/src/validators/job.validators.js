@@ -28,6 +28,12 @@ export const createJobRules = [
   body('visibility').optional().isIn(['public', 'direct']).withMessage('Choose public or direct.'),
 ];
 
+// POST /api/jobs/predict (FR-6.1): the same length as a job description.
+export const predictRules = [
+  body('text').isString().withMessage('Describe the work.').bail().trim()
+    .isLength({ min: 10, max: 1000 }).withMessage('Description must be 10 to 1000 characters.'),
+];
+
 export const jobIdRules = [mongoIdParam()];
 
 export const offerRules = [

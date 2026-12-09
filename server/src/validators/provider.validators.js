@@ -26,6 +26,11 @@ export const saveProfileRules = [
 
 export const providerIdRules = [mongoIdParam()];
 
+// PATCH /api/providers/me/availability (FR-4.4).
+export const availabilityRules = [
+  body('availability').isIn(['available', 'busy', 'off']).withMessage('Choose Available, Busy or Off.'),
+];
+
 // A stored work photo's file name: 32 hex characters and an image extension.
 export const workPhotoRules = [
   param('fileName').matches(/^[a-f0-9]{32}\.(jpg|png|webp)$/).withMessage('Photo not found.'),

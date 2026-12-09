@@ -6,17 +6,18 @@
 // Without a point, a typed area name is matched against the provider's area (D-34).
 //
 // Keywords (FR-2.1) match a provider's skills, bio, or the names and keywords of the
-// services they offer. Mapping free text to a category with the AI service (FR-2.2)
-// comes with the AI engine in Increment 4.
+// services they offer. When no service is chosen, the AI service also maps the text
+// to a category (FR-2.2, D-56), so "bijli ka kaam" finds electricians.
 import mongoose from 'mongoose';
 import { ProviderProfile, Category, Setting } from '../../models/index.js';
 import { COLLECTIONS } from '../../constants/collections.js';
 import { ACCOUNT_STATUS, CATEGORY_TYPE, VERIFICATION_STATUS } from '../../constants/enums.js';
 import { escapeRegex, fromGeoPoint, toGeoPoint } from '../../utils/geo.js';
 import { publicUrl } from '../../utils/fileStorage.js';
+import { BAYES_PRIOR_COUNT, platformMeanRating } from '../matching/rating.js';
+import { confidentCategoryId } from '../matching/matching.service.js';
 
 export const PAGE_SIZE = 20;
-const BAYES_PRIOR_COUNT = 3; // C in Rp = (C*m + r) / (C + n), BR-3 (D-32)
 
 // Builds the MongoDB filter from the keyword and the FR-2.4 filters.
 async function buildFilter({ q, categoryId, minRating, verified, availability, maxPrice }) {
@@ -29,6 +30,10 @@ async function buildFilter({ q, categoryId, minRating, verified, availability, m
       type: CATEGORY_TYPE.SERVICE,
       $or: [{ name: pattern }, { nameUrdu: pattern }, { keywords: pattern }],
     }).distinct('_id');
+    if (!categoryId) {
+      const predicted = await confidentCategoryId(q);
+      if (predicted) matchingCategories.push(new mongoose.Types.ObjectId(predicted));
+    }
     filter.$or = [{ skills: pattern }, { bio: pattern }, { categoryIds: { $in: matchingCategories } }];
   }
   if (minRating !== undefined) filter.ratingAvg = { $gte: minRating };
@@ -36,15 +41,6 @@ async function buildFilter({ q, categoryId, minRating, verified, availability, m
   if (availability) filter.availability = availability;
   if (maxPrice !== undefined) filter.visitCharge = { $lte: maxPrice };
   return filter;
-}
-
-// m in the Bayesian average: the mean rating of providers that have reviews.
-async function platformMeanRating() {
-  const [row] = await ProviderProfile.aggregate([
-    { $match: { ratingCount: { $gt: 0 } } },
-    { $group: { _id: null, mean: { $avg: '$ratingAvg' } } },
-  ]);
-  return row?.mean ?? 0;
 }
 
 export async function searchProviders(params) {

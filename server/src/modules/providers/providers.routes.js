@@ -5,6 +5,7 @@
 //   POST   /me/work-photos             add work photos, at most 6 (FR-1.7)
 //   DELETE /me/work-photos/:fileName   remove a work photo
 //   POST   /me/verification            CNIC front and back, private storage (FR-1.8, SEC-5)
+//   PATCH  /me/availability            Available, Busy or Off (FR-4.4)
 //   GET /:id  public profile opened from search results
 import { Router } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
@@ -13,7 +14,7 @@ import { validate } from '../../middleware/validate.js';
 import { ROLES } from '../../constants/enums.js';
 import { imageUpload } from '../../middleware/upload.js';
 import { MAX_WORK_PHOTOS } from '../../constants/uploads.js';
-import { saveProfileRules, providerIdRules, workPhotoRules } from '../../validators/provider.validators.js';
+import { saveProfileRules, providerIdRules, workPhotoRules, availabilityRules } from '../../validators/provider.validators.js';
 import * as providers from './providers.controller.js';
 
 export function createProvidersRouter() {
@@ -28,6 +29,8 @@ export function createProvidersRouter() {
     validate(workPhotoRules), providers.deleteWorkPhoto);
   router.post('/me/verification', authenticate, authorize(ROLES.PROVIDER),
     imageUpload([{ name: 'cnicFront', maxCount: 1 }, { name: 'cnicBack', maxCount: 1 }]), providers.requestVerification);
+  router.patch('/me/availability', authenticate, authorize(ROLES.PROVIDER), validate(availabilityRules),
+    providers.setAvailability);
   router.get('/:id', validate(providerIdRules), providers.getPublic);
   return router;
 }

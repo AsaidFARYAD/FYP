@@ -1,19 +1,20 @@
 // Job requests: posting, the member's own list, one job's details, and the
 // provider's list of matching jobs (FR-3.1, FR-3.5, FR-3.6, FR-3.8, FR-4.1, FR-4.2).
 import mongoose from 'mongoose';
-import { JobRequest, Offer, Category, ProviderProfile, User } from '../../models/index.js';
+import { JobRequest, Offer, Category, ProviderProfile, User, TrainingSample } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { toGeoPoint, fromGeoPoint, distanceKm } from '../../utils/geo.js';
 import { saveImage, publicUrl } from '../../utils/fileStorage.js';
 import { COLLECTIONS } from '../../constants/collections.js';
 import {
-  ACCOUNT_STATUS, CATEGORY_TYPE, JOB_STATUS, JOB_VISIBILITY, NOTIFICATION_TYPE, ROLES, VERIFICATION_STATUS,
+  ACCOUNT_STATUS, CATEGORY_TYPE, JOB_STATUS, JOB_VISIBILITY, MAX_SERVICE_RADIUS_KM, NOTIFICATION_TYPE, ROLES, SAMPLE_SOURCE,
+  VERIFICATION_STATUS,
 } from '../../constants/enums.js';
 import { isJobOwner, isJobParty, isDirectProvider } from '../../policies/jobPolicy.js';
 import { historyEntry, jobSettings } from './jobRules.js';
 import { notify } from '../notifications/notifications.service.js';
+import { recommendForJob } from '../matching/matching.service.js';
 
-const MAX_SERVICE_RADIUS_KM = 25; // the largest radius a provider can choose (FR-1.7)
 const MATCHING_LIST_SIZE = 50;
 const { ObjectId } = mongoose.Types;
 
@@ -160,10 +161,16 @@ export async function createJob(customerId, data, photos = []) {
     expiresAt: new Date(Date.now() + jobExpiryDays * 24 * 60 * 60 * 1000), // BR-5
   });
 
+  // The description with the category the user confirmed becomes a new training
+  // sample (FR-6.5, Fig. 4.12 message 10). Language is left empty (D-55).
+  await TrainingSample.create({ text: job.description, categoryId: job.categoryId, source: SAMPLE_SOURCE.USER });
+
   // A public job is announced to matching providers (Figure 4.15 "entry / notify
   // matching providers"). A direct job is seen only by the chosen provider (FR-3.4).
   if (job.visibility === JOB_VISIBILITY.PUBLIC) await notifyMatchingProviders(job);
-  return getJob(job._id, customerId);
+
+  // Fig. 4.12 message 18: the new job and the recommended providers (FR-6.3, FR-6.4).
+  return { job: await getJob(job._id, customerId), recommended: await recommendForJob(job) };
 }
 
 // GET /api/jobs for a user: their own job requests, newest first (FR-3.8).

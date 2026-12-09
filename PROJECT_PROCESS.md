@@ -12,15 +12,16 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 1: Foundation** | **Done.** Backend, account pages (register, verify email, login, reset, role guards), Postman 39/39. Open: admin login untested until an admin is seeded (`npm run seed:admin`) |
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
 | **Increment 3: Jobs and offers** | **Done.** Backend (jobs, offers, hiring, direct requests, status, cancellation, notifications, scheduler), pages, browser check, Postman 113/113. Open: two accepts at the very same moment are not tested; recommended providers for a direct request come with Increment 4 (D-46) |
-| Increment 4: AI engine | Not started. Needs answers to O-10, O-11, O-12 |
+| **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; `/retrain` comes with Increment 6 (D-51) |
 | Increments 5–6 | Not started |
-| Tests (2026-12-08) | Server 115/115 with the test database (57 without it); client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 3 Postman tests (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Tests (2026-12-09) | Server 128/128 with the test database (57 without it); AI service 29/29; client 29/29; production build succeeds |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 4 AI engine (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-08 | Increment 3 Postman tests (collection, accounts script, report, D-49) |
+| latest | 2026-12-09 | Increment 4: AI engine, recommendations, fallback, availability, pages, tests, reports, D-50 to D-57 |
+| `de97abb` | 2026-12-08 | Increment 3 Postman tests (collection, accounts script, report, D-49) |
 | `291a5f0` | 2026-12-08 | Increment 3 browser check: fixes for notifications, prices, history layout |
 | `3f419ce` | 2026-12-08 | Increment 3 pages: post job, my jobs, job page, provider dashboard and work, notifications |
 | `2b08484` | 2026-12-08 | Increment 3 backend: jobs, offers, hiring, direct requests, status, notifications, scheduler |
@@ -327,3 +328,69 @@ Postman cannot open a verification email or act as the administrator, so a devel
 **Not tested:** two accepts sent at the very same moment. The scheduler rules (expiry, auto-confirm, direct time-out) are covered by the server tests, because Postman cannot wait hours or days.
 
 With this, **Increment 3 is complete**: backend, pages, server tests, browser check and Postman. **Next:** Increment 4 (AI engine), which needs answers to O-10, O-11 and O-12 first.
+
+## Increment 4: AI engine
+
+### Decisions before building (2026-12-08)
+The team answered the three open questions (all with the recommended option):
+- **O-12, dataset:** the collected dataset does not exist yet. Build everything now on a small development sample, clearly marked; measure AI-1/AI-2 when the real data arrives (D-50).
+- **O-10, retraining data:** Express reads `trainingSamples` and sends them to `/retrain`; the AI service never touches MongoDB (D-51).
+- **O-11, model records:** the AI service returns the metrics, Express writes `modelVersions` (D-52).
+
+Other details the SDD leaves open: classifier settings and libraries (D-53), who is recommended and how the reason is sent (D-54), the 503 answer when suggestions are not available and the training sample of every posted job (D-55), search keywords (D-56).
+
+**Gap found in Increment 3 (D-57):** FR-4.4 (providers set Available, Busy or Off) was never built, though Increment 3 covers module 4. It is built now because the matching score uses availability. FR-4.5 (monthly summary) was also missed; it is open item O-19 (proposed for Increment 5).
+
+### AI service (Python, `ai-service/`)
+| File | Class in Fig. 4.10 | What it does |
+|---|---|---|
+| `app/preprocessing/text.py` | TextPreprocessor | Lower-case, letters and digits only, one spelling per Roman Urdu word, English and Roman Urdu stop words removed |
+| `app/classifier/model.py` | CategoryClassifier | TF-IDF (words and word pairs) + Multinomial Naive Bayes; top 3 categories with confidence |
+| `app/training/trainer.py` | ModelTrainer, Metrics | 80/20 stratified split, accuracy, macro F1, top-3 accuracy, AI-1/AI-2 check |
+| `app/training/registry.py` | ModelRegistry | Saves `models/<version>.joblib` and its metrics; activates a new model only if it is better |
+| `app/training/train.py` | – | The training command (D-52) |
+| `app/ranking/ranker.py` | ProviderRanker | Equation 2.1 with the settings weights, Bayesian rating (BR-3), reliability (BR-4), the two strongest factors as the reason (AI-4) |
+| `app/main.py` | AIServiceAPI | `POST /predict-category`, `POST /recommend`, both behind the shared key (CI-3); a newly activated model is loaded without a restart |
+
+Libraries: scikit-learn 1.9.1 with NumPy, SciPy, joblib, threadpoolctl (BSD-3-Clause) and narwhals (MIT). The download from PyPI was very slow on 08/12; the files were fetched directly and each one checked against its SHA-256 on PyPI before installing.
+
+**Development sample:** `ai-service/data/raw/dev-sample.csv`, 300 lines (20 per service, English and Roman Urdu), with `ai-service/data/README.md` explaining the format for the collected dataset.
+
+### Express (`server/`)
+| Endpoint | Who | What |
+|---|---|---|
+| `POST /api/jobs/predict` | user | Top services for a description, with the 60% rule (FR-6.1, FR-6.2); 503 when the AI cannot answer |
+| `POST /api/jobs` | user | Now also stores a training sample (FR-6.5) and answers with `recommended` (Fig. 4.12) |
+| `GET /api/jobs/:id/recommendations` | job owner | Ranked providers while the job is Open (FR-6.3, FR-6.4) |
+| `PATCH /api/providers/me/availability` | provider | Available, Busy or Off (FR-4.4) |
+| `GET /api/search/providers` | anyone | A keyword also matches the service the AI is confident about (FR-2.2) |
+
+`src/modules/matching/`: `aiClient.js` (3-second limit, shared key), `matching.service.js` (eligibility with `$geoNear`, AI ranking, fallback sort by Bayesian rating then distance, FR-6.7), `rating.js` (the Bayesian average, now shared with search).
+
+### Pages (`client/`)
+- **Post a job:** the description comes first; when the user leaves the box, the suggested service is chosen (at 60% or more) or the top three are offered as buttons; if suggestions are not available, the user picks the service.
+- **Job page:** "Recommended providers" while the job is open, each with its reason in English, Urdu or Hindi; for a direct job with nobody asked, each card has "Send the request" (D-54). A note says when the fallback order is used.
+- **Provider dashboard:** Available / Busy / Off switch.
+
+### Tests (2026-12-09)
+- **AI service:** 29/29 (text cleaning, ranker and Equation 2.1, training and model versions, endpoints with and without the key and model).
+- **Server:** 128/128 with the test database. New `tests/integration/matching.test.js` (13 tests) uses a fake AI service: suggestion, unknown names dropped, 60% rule, training sample, eligibility (Off, unverified, outside radius, deactivated left out; related service at half), AI order used, fallback on error, unknown ids and timeout, owner only, no providers nearby, search keywords, availability. Test cleanup now also removes training samples.
+- **Client:** 29/29. Production build succeeds (main bundle 523 kB).
+- **Model on the development sample:** accuracy 65%, macro F1 0.639, top-3 85%; AI-1 and AI-2 not met, as expected with 16 training lines per service. Top confidences stay below 0.25, so the form always offers three choices for now. Report: `docs/test-reports/increment-4-ai-evaluation.md`.
+
+### Browser check (2026-12-09)
+With the AI service, API and client running and the Postman test accounts:
+- Post a job: a Roman Urdu description ("ac thanda nahi kar raha, gas bharwani hai") showed "Which service is this?" with AC & Refrigeration Repair (22%) first; choosing it filled the service.
+- Public job page: both providers recommended, nearest first, "Why: offers this service, 100 m away".
+- Direct job page: "Send the request" on provider B, the confirmation text, then "Waiting for Postman Provider B to answer".
+- Urdu: the recommendations section right-to-left, the reason in Urdu.
+- Provider dashboard: switched to Off, still Off after reloading.
+
+Not checked in the browser: the map click (the map zoomed out during the check); posting itself is unchanged since Increment 3, so the two check jobs were posted from the page with the API.
+
+### Postman (2026-12-09)
+Collection `docs/postman/increment-4.postman_collection.json` (27 requests). Folders 0–4 with the AI service: 24 requests, 43 assertions, 0 failed. Folders 0 and 5 with the AI service stopped: 8 requests, 12 assertions, 0 failed. Report: `docs/test-reports/increment-4-postman.md`. `dev:postman-accounts` now also removes the training samples of the Postman jobs.
+
+**Correction to the Increment 3 cleanup check:** that check used the lowercase collection names `jobrequests` and `providerprofiles`, which do not exist, so those zeros proved nothing. On 09/12 every collection was checked by its real name: all empty except the 15 categories and the settings document.
+
+**Next:** the collected dataset (then retrain and repeat the evaluation report), and Increment 5 (shops and trust), which needs answers to O-13, O-14, O-17, O-18 and O-19.

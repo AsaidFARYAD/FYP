@@ -1,11 +1,14 @@
 // Post a job (FR-3.1, UC-06). A public job is announced to matching providers.
+// The user describes the work first; the AI suggests the service (FR-6.1). At 60% or
+// more the best one is chosen for them, below that they pick one of the top three
+// (FR-6.2). If suggestions are not available they choose the service themselves (D-55).
 // Opened from a provider's page (/jobs/new?provider=<profileId>) it becomes a direct
 // request to that provider only (FR-3.4, D-46): the job is posted, then the request sent.
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { describeError } from '../../api/client.js';
-import { postJob, sendDirectRequest } from '../../api/jobs.js';
+import { postJob, predictCategory, sendDirectRequest } from '../../api/jobs.js';
 import { fetchPublicProfile } from '../../api/providers.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useServiceCategories } from '../../hooks/useServiceCategories.js';
@@ -21,7 +24,7 @@ import Section from '../../components/ui/Section.jsx';
 import LocationPicker from '../../components/map/LocationPicker.jsx';
 
 const MAX_PHOTOS = 3; // FR-3.1
-
+const MIN_TEXT_FOR_SUGGESTION = 10; // the shortest description the server accepts
 
 function toRequest(form, direct) {
   return {
@@ -35,6 +38,38 @@ function toRequest(form, direct) {
     budgetMax: form.budgetMax === '' ? undefined : Number(form.budgetMax),
     visibility: direct ? 'direct' : 'public',
   };
+}
+
+// The AI's suggestion under the description (FR-6.1, FR-6.2).
+function ServiceSuggestion({ suggestion, selected, onChoose }) {
+  const { t, i18n } = useTranslation();
+  if (!suggestion) return null;
+  if (suggestion.status === 'loading') return <p className="text-sm text-stone">{t('suggest.loading')}</p>;
+  if (suggestion.status === 'unavailable' || suggestion.predictions.length === 0) {
+    return <p className="text-sm text-stone">{t('suggest.unavailable')}</p>;
+  }
+  const percent = (p) => Math.round(p.confidence * 100);
+  if (suggestion.confident) {
+    const best = suggestion.predictions[0];
+    return (
+      <p className="text-sm text-forest">
+        {t('suggest.chosen', { service: categoryName(best, i18n.language), percent: percent(best) })}
+      </p>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 rounded-md bg-sunken p-4">
+      <p className="text-sm font-semibold text-ink">{t('suggest.pickTitle')}</p>
+      <div className="flex flex-wrap gap-2">
+        {suggestion.predictions.map((p) => (
+          <button key={p.categoryId} type="button" onClick={() => onChoose(p.categoryId)} aria-pressed={selected === p.categoryId}
+            className={`min-h-10 rounded-full px-4 text-sm font-semibold ring-[1.5px] ring-inset ${selected === p.categoryId ? 'bg-forest text-white ring-forest' : 'bg-card text-forest ring-forest hover:bg-forest-tint'}`}>
+            {categoryName(p, i18n.language)} <span className="ltr-nums font-normal">({percent(p)}%)</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function PostJobPage() {
@@ -52,6 +87,9 @@ export default function PostJobPage() {
   const [errors, setErrors] = useState({});
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
+  // { status: 'loading' | 'ready' | 'unavailable', predictions, confident, forText }
+  const [suggestion, setSuggestion] = useState(null);
+  const [pickedByHand, setPickedByHand] = useState(false); // never overwrite the user's own choice
 
   useEffect(() => {
     if (!providerProfileId) return;
@@ -59,6 +97,26 @@ export default function PostJobPage() {
   }, [providerProfileId]);
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  function chooseService(categoryId, byHand) {
+    setForm((f) => ({ ...f, categoryId }));
+    if (byHand) setPickedByHand(true);
+    setErrors(({ categoryId: _drop, ...rest }) => rest);
+  }
+
+  // Asked when the user leaves the description box (Fig. 4.12, messages 2 to 7).
+  async function suggestService() {
+    const text = form.description.trim();
+    if (text.length < MIN_TEXT_FOR_SUGGESTION || text === suggestion?.forText || pickedByHand) return;
+    setSuggestion({ status: 'loading', forText: text });
+    try {
+      const answer = await predictCategory(text);
+      setSuggestion({ status: 'ready', forText: text, ...answer });
+      if (answer.confident) chooseService(answer.predictions[0].categoryId, false);
+    } catch {
+      setSuggestion({ status: 'unavailable', forText: text });
+    }
+  }
 
   function addPhotos(e) {
     const chosen = [...e.target.files];
@@ -78,7 +136,7 @@ export default function PostJobPage() {
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
-      const job = await postJob(toRequest(form, Boolean(provider)), photos);
+      const { job } = await postJob(toRequest(form, Boolean(provider)), photos);
       if (provider) {
         try {
           await sendDirectRequest(job.id, provider.id);
@@ -111,11 +169,12 @@ export default function PostJobPage() {
 
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-6">
         <Section title={t('postJob.workTitle')}>
-          <SelectField label={t('postJob.service')} value={form.categoryId} onChange={set('categoryId')} error={err('categoryId')} required>
+          <TextAreaField label={t('postJob.description')} value={form.description} onChange={set('description')} onBlur={suggestService} maxLength={1000} error={err('description')} hint={t('postJob.descriptionHint')} />
+          <ServiceSuggestion suggestion={suggestion} selected={form.categoryId} onChoose={(id) => chooseService(id, true)} />
+          <SelectField label={t('postJob.service')} value={form.categoryId} onChange={(e) => chooseService(e.target.value, true)} error={err('categoryId')} required>
             <option value="">{t(categoriesStatus === 'loading' ? 'categories.loading' : 'postJob.chooseService')}</option>
             {categories.map((c) => <option key={c._id} value={c._id}>{categoryName(c, i18n.language)}</option>)}
           </SelectField>
-          <TextAreaField label={t('postJob.description')} value={form.description} onChange={set('description')} maxLength={1000} error={err('description')} hint={t('postJob.descriptionHint')} />
           <div className="flex flex-col gap-2">
             <p className="text-sm font-semibold text-ink">{t('postJob.photos')}</p>
             <p className="text-sm text-stone">{t('postJob.photosHint', { max: MAX_PHOTOS })}</p>

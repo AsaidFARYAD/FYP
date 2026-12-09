@@ -1,5 +1,8 @@
 // /api/jobs and /api/offers (SDD Table 4.2; FR-3.1 to FR-3.8, FR-4.1 to FR-4.3).
-//   POST  /api/jobs                       user: post a job, up to 3 photos (FR-3.1)
+//   POST  /api/jobs                       user: post a job, up to 3 photos (FR-3.1);
+//                                         answers with recommended providers (FR-6.3)
+//   POST  /api/jobs/predict               user: suggested services for a text (FR-6.1)
+//   GET   /api/jobs/:id/recommendations   owner: ranked providers while Open (FR-6.3, FR-6.4)
 //   GET   /api/jobs                       user: own jobs (FR-3.8); provider: direct
 //                                         requests, sent offers, hired jobs (FR-4.2)
 //   GET   /api/jobs/matching              provider: open jobs that match (FR-4.1)
@@ -18,7 +21,7 @@ import { validate } from '../../middleware/validate.js';
 import { imageUpload } from '../../middleware/upload.js';
 import { ROLES } from '../../constants/enums.js';
 import {
-  createJobRules, jobIdRules, offerRules, directRequestRules, answerDirectRequestRules, statusRules,
+  createJobRules, predictRules, jobIdRules, offerRules, directRequestRules, answerDirectRequestRules, statusRules,
 } from '../../validators/job.validators.js';
 import * as jobs from './jobs.controller.js';
 
@@ -30,9 +33,11 @@ export function createJobsRouter() {
   router.post('/', authenticate, authorize(ROLES.USER), requireVerifiedEmail,
     imageUpload([{ name: 'photos', maxCount: MAX_JOB_PHOTOS }], { textFields: 20 }),
     validate(createJobRules), jobs.create);
+  router.post('/predict', authenticate, authorize(ROLES.USER), validate(predictRules), jobs.predict);
   router.get('/', authenticate, member, jobs.listMine);
   router.get('/matching', authenticate, authorize(ROLES.PROVIDER), jobs.matching);
   router.get('/:id', authenticate, member, validate(jobIdRules), jobs.getOne);
+  router.get('/:id/recommendations', authenticate, authorize(ROLES.USER), validate(jobIdRules), jobs.recommendations);
   router.post('/:id/offers', authenticate, authorize(ROLES.PROVIDER), requireVerifiedEmail,
     validate(offerRules), jobs.sendOffer);
   router.get('/:id/offers', authenticate, member, validate(jobIdRules), jobs.listOffers);

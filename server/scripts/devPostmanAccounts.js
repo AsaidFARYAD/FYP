@@ -10,9 +10,11 @@
 //   npm run dev:postman-accounts -- remove  only remove them
 import bcrypt from 'bcrypt';
 import { withDatabase } from './lib/withDatabase.js';
-import { User, ProviderProfile, Category, JobRequest, Offer, Notification } from '../src/models/index.js';
+import {
+  User, ProviderProfile, Category, JobRequest, Offer, Notification, TrainingSample,
+} from '../src/models/index.js';
 import { deleteImage } from '../src/utils/fileStorage.js';
-import { CATEGORY_TYPE, ROLES, VERIFICATION_STATUS } from '../src/constants/enums.js';
+import { CATEGORY_TYPE, ROLES, SAMPLE_SOURCE, VERIFICATION_STATUS } from '../src/constants/enums.js';
 
 if (process.env.NODE_ENV === 'production') {
   console.error('dev:postman-accounts is for development only.');
@@ -34,6 +36,9 @@ async function removeAccounts() {
   for (const job of jobs) for (const photo of job.photos ?? []) await deleteImage(photo);
   await Offer.deleteMany({ $or: [{ jobId: { $in: jobs.map((j) => j._id) } }, { providerId: { $in: ids } }] });
   await JobRequest.deleteMany({ _id: { $in: jobs.map((j) => j._id) } });
+  // Each posted job also became a training sample (FR-6.5). Samples do not point back
+  // to their job, but every job the Postman collections post starts with "Postman test:".
+  await TrainingSample.deleteMany({ source: SAMPLE_SOURCE.USER, text: /^Postman test:/ });
   await Notification.deleteMany({ userId: { $in: ids } });
   await ProviderProfile.deleteMany({ userId: { $in: ids } });
   await User.deleteMany({ _id: { $in: ids } });

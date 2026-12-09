@@ -2,10 +2,18 @@ import * as jobsService from './jobs.service.js';
 import * as offersService from './offers.service.js';
 import * as directService from './directRequests.service.js';
 import * as statusService from './jobStatus.service.js';
+import * as matchingService from '../matching/matching.service.js';
 
 export async function create(req, res) {
-  const job = await jobsService.createJob(req.user.id, req.valid, req.files?.photos ?? []);
-  res.status(201).json({ job });
+  res.status(201).json(await jobsService.createJob(req.user.id, req.valid, req.files?.photos ?? []));
+}
+
+export async function predict(req, res) {
+  res.json(await matchingService.predictCategories(req.valid.text));
+}
+
+export async function recommendations(req, res) {
+  res.json(await matchingService.recommendationsFor(req.user.id, req.valid.id));
 }
 
 export async function listMine(req, res) {

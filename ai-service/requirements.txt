@@ -1,5 +1,6 @@
 # AI service runtime dependencies (Python 3.12, SDD Table 1.2).
-# Foundation only: the web framework and server.
-# scikit-learn 1.x, pandas, NumPy and joblib are added in Increment 4 (AI engine).
 fastapi>=0.165,<0.166
 uvicorn[standard]>=0.55,<0.56
+# Increment 4 (D-53): TF-IDF + Multinomial Naive Bayes. scikit-learn brings NumPy,
+# SciPy, joblib (model files), threadpoolctl (BSD-3-Clause) and narwhals (MIT).
+scikit-learn>=1.9,<1.10

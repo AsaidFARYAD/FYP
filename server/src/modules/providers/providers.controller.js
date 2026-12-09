@@ -9,6 +9,10 @@ export async function saveMine(req, res) {
   res.json({ profile: await providersService.saveOwnProfile(req.user.id, req.valid) });
 }
 
+export async function setAvailability(req, res) {
+  res.json({ profile: await providersService.setAvailability(req.user.id, req.valid.availability) });
+}
+
 export async function getPublic(req, res) {
   res.json({ profile: await providersService.getPublicProfile(req.valid.id) });
 }

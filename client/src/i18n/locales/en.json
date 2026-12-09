@@ -494,7 +494,7 @@
   "direct": {
     "waiting": "Waiting for {{name}} to answer (sent {{time}}). The request ends after 2 hours without an answer.",
     "noneTitle": "No provider is asked at the moment",
-    "noneText": "Ask another provider, or make the job public so that matching providers can send offers.",
+    "noneText": "Choose one of the recommended providers below, find another one, or make the job public so that matching providers can send offers.",
     "chooseAnother": "Find another provider",
     "chooseAnotherHint": "On the provider's page, choose \"Request this provider\" and send it for this job.",
     "makePublic": "Make the job public",
@@ -587,6 +587,42 @@
       "job_started": "The provider has started your job",
       "job_completed": "The provider finished your job: please confirm",
       "job_confirmed": "A job was confirmed as completed"
+    }
+  },
+  "suggest": {
+    "loading": "Finding the right service…",
+    "unavailable": "Suggestions are not available right now. Please choose the service yourself.",
+    "chosen": "Suggested from your description: {{service}} ({{percent}}%). You can change it below.",
+    "pickTitle": "Which service is this? Choose one:"
+  },
+  "recommend": {
+    "title": "Recommended providers",
+    "introPublic": "Verified providers near you who fit this job best. They have been told about it and can send offers.",
+    "introDirect": "Choose one provider to send this job to. They have 2 hours to answer.",
+    "fallback": "Sorted by rating and distance, because the smart ranking is not available right now.",
+    "none": "No verified provider near this job offers this service yet. The job stays open for 7 days.",
+    "request": "Send the request",
+    "requestConfirm": "Send this job to {{name}}? Only they will see it.",
+    "relatedService": "Offers a related service",
+    "separator": ", ",
+    "reason": {
+      "skillExact": "offers this service",
+      "skillRelated": "offers a related service",
+      "rating": "{{rating}} rating",
+      "reliability": "{{percent}}% of jobs completed",
+      "available": "available now",
+      "busy": "busy"
+    }
+  },
+  "availability": {
+    "title": "Your availability",
+    "available": "Available",
+    "busy": "Busy",
+    "off": "Off",
+    "hint": {
+      "available": "Customers see you as available and you can be recommended first.",
+      "busy": "You can still be recommended, after providers who are available.",
+      "off": "You are not recommended for new jobs until you switch back."
     }
   }
 }

@@ -5,6 +5,9 @@ import { api } from './client.js';
 export const fetchMyProfile = () => api.get('/providers/me').then((r) => r.data.profile);
 export const saveMyProfile = (profile) => api.put('/providers/me', profile).then((r) => r.data.profile);
 export const fetchPublicProfile = (id) => api.get(`/providers/${id}`).then((r) => r.data.profile);
+// FR-4.4: 'available' | 'busy' | 'off'
+export const setAvailability = (availability) =>
+  api.patch('/providers/me/availability', { availability }).then((r) => r.data.profile);
 
 // Files are sent as multipart form data. Field names match the server routes.
 function formWith(field, files) {

@@ -101,6 +101,15 @@ async function findOwnProfile(userId, select = '') {
   return profile;
 }
 
+// PATCH /api/providers/me/availability: Available, Busy or Off (FR-4.4, D-57).
+// Used by the matching score (Ap) and the search filter; Off providers are not recommended.
+export async function setAvailability(userId, availability) {
+  const profile = await findOwnProfile(userId);
+  profile.availability = availability;
+  await profile.save();
+  return getOwnProfile(userId);
+}
+
 // POST /api/providers/me/photo: sets or replaces the profile photo.
 export async function setProfilePhoto(userId, file) {
   const profile = await findOwnProfile(userId);

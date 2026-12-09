@@ -115,3 +115,6 @@ export const NOTIFICATION_TYPE = Object.freeze({
   JOB_CANCELLED: 'job_cancelled',
   JOB_EXPIRED: 'job_expired',
 });
+
+// The largest service radius a provider can choose (FR-1.7, BR-8).
+export const MAX_SERVICE_RADIUS_KM = 25;

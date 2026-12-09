@@ -1,12 +1,57 @@
 // Provider dashboard (FR-4.1, UC-07): open jobs in the provider's services and
 // service area, newest first. Only verified providers can send offers (BR-1).
+// The provider also sets Available, Busy or Off here (FR-4.4, D-57).
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchMatchingJobs } from '../../api/jobs.js';
+import { fetchMyProfile, setAvailability } from '../../api/providers.js';
 import { useLoad } from '../../hooks/useLoad.js';
 import { formatPrice } from '../../utils/format.js';
 import { JobCard, PageMessage } from '../../components/jobs/JobParts.jsx';
 import Alert from '../../components/ui/Alert.jsx';
 import Button from '../../components/ui/Button.jsx';
+
+const AVAILABILITY = ['available', 'busy', 'off'];
+
+function AvailabilitySwitch() {
+  const { t } = useTranslation();
+  const [value, setValue] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetchMyProfile().then((p) => setValue(p?.availability ?? null)).catch(() => setValue(null));
+  }, []);
+
+  async function choose(next) {
+    setSaving(true);
+    setFailed(false);
+    try {
+      setValue((await setAvailability(next)).availability);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!value) return null; // no profile yet
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-line bg-card p-4">
+      <p className="text-sm font-semibold text-ink" id="availability-label">{t('availability.title')}</p>
+      <div role="radiogroup" aria-labelledby="availability-label" className="flex flex-wrap gap-2">
+        {AVAILABILITY.map((a) => (
+          <button key={a} type="button" role="radio" aria-checked={value === a} disabled={saving} onClick={() => choose(a)}
+            className={`min-h-10 rounded-full px-4 text-sm font-semibold ring-[1.5px] ring-inset ${value === a ? 'bg-forest text-white ring-forest' : 'bg-card text-forest ring-forest hover:bg-forest-tint'}`}>
+            {t(`availability.${a}`)}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-stone">{t(`availability.hint.${value}`)}</p>
+      {failed && <p className="text-sm text-danger">{t('jobs.actionFailed')}</p>}
+    </div>
+  );
+}
 
 export default function ProviderDashboardPage() {
   const { t } = useTranslation();
@@ -24,6 +69,8 @@ export default function ProviderDashboardPage() {
         </div>
         <Button variant="secondary" to="/provider/requests">{t('nav.requests')}</Button>
       </header>
+
+      <AvailabilitySwitch />
 
       {!data.profileComplete && (
         <Alert tone="info">
