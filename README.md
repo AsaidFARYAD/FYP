@@ -7,8 +7,8 @@ The source of truth is the project SDD. Decisions beyond the SDD are recorded in
 |---|---|---|---|
 | Frontend | [client/](client/) | React 19, Tailwind CSS 4, Vite | http://localhost:5173 |
 | REST API | [server/](server/) | Node.js 22 LTS, Express 5, Mongoose 8 | http://localhost:5000 |
-| AI service | [ai-service/](ai-service/) | Python 3.12, FastAPI (scikit-learn added in Increment 4) | http://127.0.0.1:8000 |
-| Database | MongoDB Atlas | 15 collections (SDD Fig. 4.21) | n/a |
+| AI service | [ai-service/](ai-service/) | Python 3.12, FastAPI, scikit-learn | http://127.0.0.1:8000 |
+| Database | MongoDB (local in development, Atlas when deployed) | 15 collections (SDD Fig. 4.21) | mongodb://127.0.0.1:27017 |
 
 The browser talks only to the API. Only the API talks to MongoDB and to the AI service.
 
@@ -17,7 +17,7 @@ The browser talks only to the API. Only the API talks to MongoDB and to the AI s
 - Node.js 22.12 or newer (`node -v`)
 - Python 3.12 (`python --version`)
 - Git
-- A MongoDB Atlas cluster and its connection string
+- MongoDB: a local MongoDB server for development, or a MongoDB Atlas cluster and its connection string
 
 ## First-time setup
 
@@ -66,10 +66,10 @@ npm install
 |---|---|
 | http://localhost:5000/api/health | `{"status":"ok","service":"api","database":"connected"}` |
 | http://127.0.0.1:8000/health | `{"status":"ok","service":"ai"}` |
-| http://localhost:5173 | A card saying "Frontend setup is working." |
+| http://localhost:5173 | The home page with search, categories and the language switch |
 | http://localhost:5173/api/health | Same JSON as the API (proves the Vite proxy works) |
 | `npm test` in `server/` | All unit, integration and security tests pass |
-| `npm test` in `client/` | Translation-file tests pass |
+| `npm test` in `client/` | Translation and helper tests pass |
 | `pytest` in `ai-service/` | All tests pass |
 
 ## Shortcuts from the project root
@@ -82,10 +82,12 @@ The root `package.json` only forwards commands to `server/` and `client/`, so th
 |---|---|
 | `npm run db:sync` | Creates the 15 collections and their indexes |
 | `npm run seed:settings` | Creates the settings document with the SDD defaults |
-| `npm run seed:categories` | Adds the 15 service categories |
+| `npm run seed:categories` | Adds the 15 service categories and the 8 shop categories |
 | `npm run seed:admin` | Creates the first admin from the `ADMIN_*` values in `.env` (only if no admin exists) |
 
-API reference: [docs/api/increment-1.md](docs/api/increment-1.md).
+Then train the first AI model, inside `ai-service/` with the virtual environment active: `python -m app.training.train` (development sample) or `python -m app.training.train data/raw/<collected file>.csv`. See [ai-service/data/README.md](ai-service/data/README.md).
+
+API reference: [docs/api/README.md](docs/api/README.md) (every endpoint, Increments 1 to 6, and the AI service).
 
 ## Tests
 
@@ -95,6 +97,18 @@ API reference: [docs/api/increment-1.md](docs/api/increment-1.md).
   $env:TEST_MONGODB_URI = "mongodb://127.0.0.1:27017/community_hub_test"
   npm test
   ```
-  Expected: `# pass 67`, `# fail 0`. The tests delete the data they create.
-- `client/tests`: `npm test`
-- `ai-service/tests/unit`, `integration`, `security`: `pytest`
+  Expected: `# pass 183`, `# fail 0` (without the test database: `# pass 71`). The tests delete the data they create.
+- `client/tests`: `npm test` (expected `# pass 41`), then `npm run build`
+- `ai-service/tests/unit`, `integration`, `security`: `.\.venv\Scripts\python.exe -m pytest -q` (expected `35 passed`)
+
+## Other checks and tools (inside `server/` unless noted)
+
+| Command | What it does |
+|---|---|
+| `npm run dev:postman-accounts` | Creates the 6 Postman test accounts; add `-- remove` to delete them and their data |
+| `npx -y newman@6 run docs/postman/increment-6.postman_collection.json --working-dir docs/postman` | Runs a Postman collection from the project root (API and AI service running; change the number for other increments). Reports: [docs/test-reports/](docs/test-reports/) |
+| `npm run perf:check` | Measures PER-1, PER-2 and PER-4 with 10,000 generated providers. Needs `$env:PERF_MONGODB_URI` set to a database whose name contains `perf` (it is dropped afterwards) and the AI service running |
+| `npm run backup` | Copies the database with `mongodump` and keeps the newest 14 copies; nightly when `BACKUP_ENABLED=true` |
+| `npm run dev:verify-provider -- <email>`, `npm run dev:approve-shop -- <email>` | Development shortcuts that verify a provider or approve a shop (by the account's email) without the admin pages |
+
+Requirement-by-requirement status: [docs/test-reports/final-requirements-check.md](docs/test-reports/final-requirements-check.md). Progress and commits: [PROJECT_PROCESS.md](PROJECT_PROCESS.md).

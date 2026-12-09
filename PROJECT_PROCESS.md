@@ -17,12 +17,13 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 6: Administration** | **Done.** Decisions D-68 to D-76. Backend (queues, moderation, accounts, merge, statistics, retraining, settings, log, backup), eight admin pages in EN/UR/HI, browser check, Postman 113/113 |
 | **Final requirements check** | **Done** (D-77): every SDD requirement checked, report in docs/test-reports/final-requirements-check.md. Open: collected dataset (AI-1/AI-2), deployment items, a short user test (USE-1/2), other browsers (COMP-1), FR-2.6 (a "could") |
 | Tests (2026-12-09) | Server 183/183 with the test database (71 without it); AI service 35/35; client 41/41; production build succeeds; `npm run perf:check` passes |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: final requirements check (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: README update (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-09 | Final requirements check: PER-2 limit, performance script and search speed, real top-rated providers on the home page, 360 px top bar, contrast, API reference, report |
+| latest | 2026-12-09 | README brought up to date: current test counts, 23 seeded categories, full API reference link, first AI model, Postman, performance, backup and dev commands |
+| `a024728` | 2026-12-09 | Final requirements check: PER-2 limit, performance script and search speed, real top-rated providers on the home page, 360 px top bar, contrast, API reference, report |
 | `a5371ca` | 2026-12-09 | Increment 6 admin pages, translations, browser fixes, Postman collection and report |
 | `6651bec` | 2026-12-09 | Increment 6 backend: queues, moderation, accounts, merge, stats, retraining, settings, log, backup, D-76 |
 | `daa76de` | 2026-12-09 | Increment 6 decisions D-68 to D-75 |
@@ -566,3 +567,7 @@ Every requirement ID in the SDD (61 functional, 10 business rules and about 50 n
 **Tests after the check:** server 183/183 with the test database (71 without), AI service 35/35, client 41/41, production build succeeds.
 
 **Still open:** the collected dataset for AI-1/AI-2 (D-50); deployment (HTTPS, MongoDB Atlas, backup storage, availability, PER-3); a short test with 3–5 first-time users for USE-1/USE-2; a check in Firefox, Safari and on a real phone (COMP-1); FR-2.6, a "could" that was not built.
+
+## README update (2026-12-09)
+
+While writing the viva guide, the README was found out of date. It now gives the current test counts (server 183, or 71 without the test database; client 41; AI 35), says the seed adds 15 service and 8 shop categories, links the full API reference (docs/api/README.md) instead of the Increment 1 page, describes the real home page instead of the setup card, and lists the first AI model training, Postman (Newman), `perf:check`, `backup` and development commands. No code changed.
