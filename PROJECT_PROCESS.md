@@ -13,14 +13,16 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 2: Search and discovery** | **Done.** Backend (provider profile, photos, CNIC upload, account, search), pages (search with map, provider profile, My profile, verification, account), Postman 68/68. Open only: FR-2.6 suggestions (a "could"); FR-2.2 AI keywords belong to Increment 4 |
 | **Increment 3: Jobs and offers** | **Done.** Backend (jobs, offers, hiring, direct requests, status, cancellation, notifications, scheduler), pages, browser check, Postman 113/113. Open: two accepts at the very same moment are not tested; recommended providers for a direct request come with Increment 4 (D-46) |
 | **Increment 4: AI engine** | **Built and tested on a development sample.** AI service (text cleaning, TF-IDF + Naive Bayes, training with 80/20 test, model versions, matching score with reasons, `/predict-category`, `/recommend`), Express (suggestion, recommendations, 3-second fallback, training samples, search keywords), pages, availability (FR-4.4, missed in Increment 3), browser check, Postman 55/55. **Open:** the collected dataset (D-50): AI-1/AI-2 are not met on the 300-line development sample (accuracy 65%, top-3 85%) and must be measured on the real data; `/retrain` comes with Increment 6 (D-51) |
-| Increments 5–6 | Not started |
+| Increment 5: Shops and trust | Decisions D-58 to D-65 recorded (answers to O-13, O-14, O-17, O-18, O-19). Next: backend |
+| Increment 6: Administration | Not started. Needs answers to O-15, O-16 |
 | Tests (2026-12-09) | Server 128/128 with the test database (57 without it); AI service 29/29; client 29/29; production build succeeds |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 4 AI engine (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: Increment 5 decisions (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-09 | Increment 4: AI engine, recommendations, fallback, availability, pages, tests, reports, D-50 to D-57 |
+| latest | 2026-12-09 | Increment 5 decisions D-58 to D-65 |
+| `5e67efb` | 2026-12-09 | Increment 4: AI engine, recommendations, fallback, availability, pages, tests, reports, D-50 to D-57 |
 | `de97abb` | 2026-12-08 | Increment 3 Postman tests (collection, accounts script, report, D-49) |
 | `291a5f0` | 2026-12-08 | Increment 3 browser check: fixes for notifications, prices, history layout |
 | `3f419ce` | 2026-12-08 | Increment 3 pages: post job, my jobs, job page, provider dashboard and work, notifications |
@@ -393,4 +395,20 @@ Collection `docs/postman/increment-4.postman_collection.json` (27 requests). Fol
 
 **Correction to the Increment 3 cleanup check:** that check used the lowercase collection names `jobrequests` and `providerprofiles`, which do not exist, so those zeros proved nothing. On 09/12 every collection was checked by its real name: all empty except the 15 categories and the settings document.
 
-**Next:** the collected dataset (then retrain and repeat the evaluation report), and Increment 5 (shops and trust), which needs answers to O-13, O-14, O-17, O-18 and O-19.
+**Next:** the collected dataset (then retrain and repeat the evaluation report), and Increment 5 (shops and trust).
+
+## Increment 5: Shops and trust
+
+### Decisions before building (2026-12-09)
+The team answered the open questions (all with the recommended option):
+- **Reviews (O-13):** the 14 days start when the job is confirmed (D-58). Any member except the owner may review a shop once and edit it; checked in code, no new index (D-59).
+- **Shop categories (O-18):** 8 are seeded (D-60).
+- **Shop approval:** new shops are Pending; until the admin queue of Increment 6, a development-only command approves test shops (D-61).
+- **Timings (O-17):** `mon`…`sun`, `HH:MM`; a missing day is closed; past midnight allowed; Pakistan time (D-62).
+- **Shop search (O-14):** text match only, no AI (D-63).
+- **FR-4.5 (O-19):** the provider's monthly summary is built now (D-64).
+- **Abusive words, reports, email:** D-65.
+
+**Scope (SDD Table 4.1, modules 5, 7, 8):** shop page with logo and photos, catalogue items, promotions, open/closed status, call/WhatsApp/map links (FR-5.1 to FR-5.5); shop search and map; provider and shop reviews with Bayesian ratings, abusive-word check and one owner reply (FR-7.1 to FR-7.5); reports (FR-7.6); review notifications and email for hiring and completion (FR-8.1, FR-8.2); job messages (FR-8.3); provider monthly summary (FR-4.5).
+
+**Plan:** (1) backend with server tests; (2) pages; (3) browser check and Postman.
