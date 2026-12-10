@@ -17,12 +17,13 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 6: Administration** | **Done.** Decisions D-68 to D-76. Backend (queues, moderation, accounts, merge, statistics, retraining, settings, log, backup), eight admin pages in EN/UR/HI, browser check, Postman 113/113 |
 | **Final requirements check** | **Done** (D-77): every SDD requirement checked, report in docs/test-reports/final-requirements-check.md. Open: collected dataset (AI-1/AI-2), deployment items, a short user test (USE-1/2), other browsers (COMP-1), FR-2.6 (a "could") |
 | Tests (2026-12-09) | Server 187/187 with the test database (75 without it); AI service 35/35; client 41/41; production build succeeds; `npm run perf:check` passes |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: providers map on the home page (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: service slider on the home page (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-10 | Providers map on the home page, D-80 |
+| latest | 2026-12-10 | Service slider with photos for all 15 services, D-81 |
+| `c1e6c3c` | 2026-12-10 | Providers map on the home page, D-80 |
 | `59b5f02` | 2026-12-10 | New logo (connected neighbours), browser-tab icon and brand files, D-79 |
 | `48cb284` | 2026-12-09 | Deployment setup for Render + Atlas: render.yaml, API serves the built client, image sources in the security header, production start, 4 tests, guide, D-78 |
 | `966b20a` | 2026-12-09 | README brought up to date: current test counts, 23 seeded categories, full API reference link, first AI model, Postman, performance, backup and dev commands |
@@ -620,3 +621,16 @@ The team asked for a map on the home page so visitors can see providers around t
   - 360 px phone in English and Urdu (right to left): no sideways scrolling.
   - Client tests 41/41, and the build passes.
 - A real phone's location prompt was not tested; the browser pane cannot share a location.
+
+## Service slider on the home page (2026-12-10)
+
+The team asked for more services with photos in "Browse by service", as a slider (D-81).
+
+- Before: 6 photo tiles, and the other 9 services as small text chips.
+- Now: all 15 services are photo tiles in one sliding row. 8 new free Unsplash photos (Beautician, Catering, Cleaner, Driver, Home Tutor, Mason, Mobile & Computer Repair, Welder) are in `client/src/assets/photos/tiles/`, with their IDs in `CREDITS.md`.
+- On a phone you swipe; the cut-off tile at the edge shows there is more. On larger screens, round arrow buttons move one screenful, and each arrow hides at its end.
+- **Problem found while testing:** in Urdu, Chrome moved the row unevenly when scrolling by a distance, because of the tile snapping. The arrows now scroll to a specific tile, which works the same in both directions.
+- **Checked in the browser:**
+  - All 15 photos load; arrows go 0 → 6 → 9 (end) → 3 → 0 tiles, in both English and Urdu.
+  - 360 px phone in Urdu: the row starts from the right, with no sideways scrolling of the page.
+  - No console errors; client tests 41/41; the build passes.

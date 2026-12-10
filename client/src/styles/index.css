@@ -88,3 +88,12 @@ body {
 :root:lang(ur) .hero-title {
   font-size: clamp(30px, 6vw, 54px);
 }
+
+/* A sideways-scrolling row (the service slider) without a visible scrollbar. It can still be
+   scrolled by swipe, trackpad, keyboard focus and the arrow buttons. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

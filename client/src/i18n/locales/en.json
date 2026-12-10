@@ -104,7 +104,9 @@
     "viewAll": "All categories",
     "loading": "Loading categories…",
     "error": "Categories could not be loaded. Is the server running?",
-    "retry": "Try again"
+    "retry": "Try again",
+    "previous": "Previous services",
+    "next": "More services"
   },
   "providers": {
     "visitCharge": "visit charge",
