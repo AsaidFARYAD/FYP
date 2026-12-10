@@ -18,6 +18,10 @@ export function createAdminRouter() {
   router.get('/verifications/:id/cnic/:side', validate(rules.cnicRules), admin.cnicImage);
   router.patch('/verifications/:id', validate(rules.verificationDecisionRules), admin.decideVerification);
 
+  // Service requests from providers (D-82, extends FR-9.4)
+  router.get('/service-requests', admin.listServiceRequests);
+  router.patch('/service-requests/:id', validate(rules.serviceRequestDecisionRules), admin.decideServiceRequest);
+
   // Shop approval (FR-9.2)
   router.get('/shops', validate(rules.shopListRules), admin.listShops);
   router.patch('/shops/:id', validate(rules.shopDecisionRules), admin.decideShop);

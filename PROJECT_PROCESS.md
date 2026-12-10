@@ -16,13 +16,14 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | Increment 5: Shops and trust | Done: backend, pages, browser check, Postman. Decisions D-58 to D-67 |
 | **Increment 6: Administration** | **Done.** Decisions D-68 to D-76. Backend (queues, moderation, accounts, merge, statistics, retraining, settings, log, backup), eight admin pages in EN/UR/HI, browser check, Postman 113/113 |
 | **Final requirements check** | **Done** (D-77): every SDD requirement checked, report in docs/test-reports/final-requirements-check.md. Open: collected dataset (AI-1/AI-2), deployment items, a short user test (USE-1/2), other browsers (COMP-1), FR-2.6 (a "could") |
-| Tests (2026-12-09) | Server 187/187 with the test database (75 without it); AI service 35/35; client 41/41; production build succeeds; `npm run perf:check` passes |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: service slider on the home page (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Tests (2026-12-10) | Server 193/193 with the test database (75 without it); AI service 35/35; client 41/41; production build succeeds; `npm run perf:check` passes |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: service requests from providers (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-10 | Service slider with photos for all 15 services, D-81 |
+| latest | 2026-12-10 | Providers can request a service that is not listed; admin adds, matches or rejects it, D-82 |
+| `a1ff9b5` | 2026-12-10 | Service slider with photos for all 15 services, D-81 |
 | `c1e6c3c` | 2026-12-10 | Providers map on the home page, D-80 |
 | `59b5f02` | 2026-12-10 | New logo (connected neighbours), browser-tab icon and brand files, D-79 |
 | `48cb284` | 2026-12-09 | Deployment setup for Render + Atlas: render.yaml, API serves the built client, image sources in the security header, production start, 4 tests, guide, D-78 |
@@ -634,3 +635,37 @@ The team asked for more services with photos in "Browse by service", as a slider
   - All 15 photos load; arrows go 0 → 6 → 9 (end) → 3 → 0 tiles, in both English and Urdu.
   - 360 px phone in Urdu: the row starts from the right, with no sideways scrolling of the page.
   - No console errors; client tests 41/41; the build passes.
+
+## Service requests from providers (2026-12-10)
+
+**The gap:** the admin can add new categories (FR-9.4), but a provider whose work is not in the list had no way to tell the admin. The team asked for a request flow (D-82).
+
+**How it works:**
+
+1. **Provider,** on My profile: ticks **"My service is not in the list"**, types the service (for example "Solar Panel Installer") and saves. The form refuses a name that is already listed and points to it ("tick Electrician above"). A waiting request shows **"Waiting for the administrator"**.
+2. **Every admin** gets a notification. At the top of **Admin → Categories**, a **Requested services** list shows each request with the provider's name, area, phone, current services and skills.
+3. **The admin decides:**
+   - **Add as new service:** can fix the spelling and add the Urdu name; the service is created and added to the provider's profile.
+   - **Already listed:** chooses the matching service, which the provider gets.
+   - **Reject:** with a reason the provider sees.
+4. **Provider:** is told in the app and by email. Every decision is in the admin action log.
+
+**Design points for the viva:**
+- **No new collection:** the request is stored on the provider profile (`serviceRequest`), so there are still exactly 15.
+- A provider may save a profile with **only** a waiting request (no listed service), but is **not shown in search** until they have a real service. Customers never see unchecked names.
+- One request at a time. A provider who already offers 5 services must remove one first (FR-1.7).
+- If two admins decide at once, the second gets "already decided" (409).
+
+**Files:**
+- Server: `modules/admin/serviceRequests.service.js` (new); changes in `providers.service.js`, `ProviderProfile.js`, `search.service.js`, and the admin routes, controller and validators.
+- Client: `components/providers/ServiceRequestField.jsx` and `components/admin/ServiceRequests.jsx` (new); changes in `ProviderProfilePage.jsx` and `CategoriesPage.jsx`. Text in EN, UR and HI.
+- Tests: `server/tests/integration/service-requests.test.js` (6 new tests).
+
+**Checked:**
+- Server 193/193 with the test database (75 without); client 41/41; the build passes.
+- In the browser, with the Postman test accounts:
+  - typing "electrician" was refused with a pointer to Electrician;
+  - "Solar Panel Installer" was saved as waiting, and the admin's bell showed 1;
+  - the admin added it with an Urdu name, and the provider got the service and the notification.
+- The test service and notifications were removed from the local database afterwards.
+- Not checked: the email itself (no SMTP locally; it is printed in the API window), and the new admin list on a phone screen.

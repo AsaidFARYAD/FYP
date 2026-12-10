@@ -4,9 +4,14 @@
 import { body, param, mongoIdParam, locationField } from './common.js';
 
 export const saveProfileRules = [
+  // 0 is allowed only together with a requested service (checked in the service, D-82).
   body('categoryIds')
-    .isArray({ min: 1, max: 5 }).withMessage('Choose 1 to 5 services you offer.'),
+    .isArray({ max: 5 }).withMessage('Choose 1 to 5 services you offer.'),
   body('categoryIds.*').isMongoId().withMessage('Unknown service.'),
+  // A service that is not in the list (D-82). An empty string withdraws a waiting request.
+  body('requestedService').optional().isString().withMessage('Write the name of your service.').bail().trim()
+    .isLength({ max: 60 }).withMessage('The service name must be at most 60 characters.')
+    .custom((v) => v === '' || v.length >= 3).withMessage('The service name must be at least 3 characters.'),
   body('skills').optional()
     .isArray({ max: 10 }).withMessage('Add at most 10 skills.'),
   body('skills.*').isString().trim()

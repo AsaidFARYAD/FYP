@@ -329,7 +329,24 @@
       "experience": "Enter whole years from 0 to 50.",
       "visitCharge": "Enter an amount from 0 to 100,000.",
       "radius": "Enter a radius from 1 to 25 km.",
-      "save": "The profile could not be saved. Please check the fields."
+      "save": "The profile could not be saved. Please check the fields.",
+      "servicesOrRequest": "Choose 1 to {{max}} services, or request yours below if it is not in the list."
+    },
+    "request": {
+      "toggle": "My service is not in the list",
+      "name": "Name of your service",
+      "placeholder": "e.g. Solar panel installer",
+      "hint": "The administrator checks it and adds it to the list. You will get a notification.",
+      "waiting": "Waiting for the administrator",
+      "waitingText": "People cannot find you under this service until it is added.",
+      "withdrawHint": "Untick the box and save to withdraw the request.",
+      "rejected": "Your request \"{{name}}\" was not added: {{note}} You can send a new request.",
+      "errors": {
+        "length": "Write 3 to 60 characters.",
+        "listed": "This service is already in the list: tick \"{{name}}\" above.",
+        "full": "You already offer {{max}} services. Untick one first.",
+        "server": "This service could not be requested. Check the name and the list above."
+      }
     }
   },
   "verification": {
@@ -605,7 +622,9 @@
       "verification_result": "The administrator decided on your verification",
       "shop_result": "The administrator decided on your shop",
       "account_warning": "You received a warning from the administrator",
-      "party_suspended": "An account on one of your jobs is no longer active"
+      "party_suspended": "An account on one of your jobs is no longer active",
+      "service_request": "A provider asked for a service that is not listed",
+      "service_request_result": "The administrator decided on your requested service"
     }
   },
   "suggest": {
@@ -1068,6 +1087,29 @@
       "title": "Action log",
       "text": "Every administrator action with its time and reason (FR-9.6).",
       "none": "No actions yet."
+    },
+    "serviceRequests": {
+      "title": "Requested services ({{count}})",
+      "text": "Providers asked for these services because they are not in the list. Add one as a new service, match it to a listed service, or reject it with a reason.",
+      "empty": "No services are waiting.",
+      "from": "From {{name}}, {{area}}",
+      "current": "Current services",
+      "none": "none yet",
+      "add": "Add as new service",
+      "existing": "Already listed",
+      "reject": "Reject",
+      "addText": "Check the spelling. The new service is shown to everyone and added to this provider's profile.",
+      "existingLabel": "Same as this listed service",
+      "note": "Reason for the provider",
+      "noteHint": "For example: not a home service, or please choose Electrician.",
+      "nameLength": "The name must be 3 to 60 characters.",
+      "confirm": {
+        "add": "Add service",
+        "existing": "Give this service",
+        "reject": "Reject request"
+      },
+      "approvedDone": "{{provider}} now offers \"{{name}}\".",
+      "rejectedDone": "The request \"{{name}}\" was rejected and the provider was told."
     }
   }
 }

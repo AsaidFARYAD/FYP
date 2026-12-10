@@ -14,6 +14,7 @@ import Button from '../../components/ui/Button.jsx';
 import TextField from '../../components/ui/TextField.jsx';
 import SelectField from '../../components/ui/SelectField.jsx';
 import Section from '../../components/ui/Section.jsx';
+import ServiceRequests from '../../components/admin/ServiceRequests.jsx';
 import {
   AdminHeader, AdminPage, FilterButtons, adminErrorText,
 } from '../../components/admin/AdminParts.jsx';
@@ -142,6 +143,8 @@ export default function CategoriesPage() {
   return (
     <AdminPage>
       <AdminHeader title={t('admin.categories.title')} text={t('admin.categories.text')} />
+      {/* Services providers asked for (D-82), above the lists so the admin sees them first */}
+      <ServiceRequests categories={categories} onCategoryAdded={reload} />
       <FilterButtons label={t('admin.categories.type')} value={type}
         options={TYPES.map((v) => ({ value: v, label: t(`admin.categories.types.${v}`) }))}
         onChange={(v) => { setType(v); setMessage(null); }} />

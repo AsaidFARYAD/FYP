@@ -120,6 +120,15 @@ export const NOTIFICATION_TYPE = Object.freeze({
   SHOP_RESULT: 'shop_result', // FR-9.2 approved, rejected, suspended or restored
   ACCOUNT_WARNING: 'account_warning', // FR-9.3, D-71
   PARTY_SUSPENDED: 'party_suspended', // the other party of an active job was suspended or blocked (D-72)
+  SERVICE_REQUEST: 'service_request', // to administrators: a provider asks for a service that is not listed (D-82)
+  SERVICE_REQUEST_RESULT: 'service_request_result', // to the provider: added, matched to an existing service, or rejected
+});
+
+// A provider's request for a service that is not in the list (D-82).
+export const SERVICE_REQUEST_STATUS = Object.freeze({
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
 });
 
 // The largest service radius a provider can choose (FR-1.7, BR-8).

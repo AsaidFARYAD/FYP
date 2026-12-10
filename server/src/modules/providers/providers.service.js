@@ -6,7 +6,11 @@ import { ApiError } from '../../utils/ApiError.js';
 import { toGeoPoint, fromGeoPoint } from '../../utils/geo.js';
 import { saveImage, deleteImage, publicUrl } from '../../utils/fileStorage.js';
 import { MAX_WORK_PHOTOS } from '../../constants/uploads.js';
-import { ACCOUNT_STATUS, CATEGORY_TYPE, VERIFICATION_STATUS } from '../../constants/enums.js';
+import {
+  ACCOUNT_STATUS, CATEGORY_TYPE, VERIFICATION_STATUS, SERVICE_REQUEST_STATUS, NOTIFICATION_TYPE, ROLES,
+} from '../../constants/enums.js';
+import { escapeRegex } from '../../utils/geo.js';
+import { notify } from '../notifications/notifications.service.js';
 
 const DEFAULT_RADIUS_KM = 10; // BR-8
 
@@ -55,14 +59,65 @@ export async function getOwnProfile(userId) {
     ...toProfileView(profile, user),
     // Only the owner sees the verification state and the admin's note.
     verification: { status: profile.verification?.status, note: profile.verification?.note ?? '' },
+    // The owner's request for a service that is not listed (D-82), or null.
+    serviceRequest: profile.serviceRequest
+      ? { name: profile.serviceRequest.name, status: profile.serviceRequest.status, note: profile.serviceRequest.note ?? '' }
+      : null,
   };
+}
+
+// A requested service that is not listed (D-82). Decides what happens to the request:
+//   undefined: keep it as it is;  '': withdraw a waiting request;
+//   a new name: a new waiting request, and the administrators are told.
+// A provider needs at least one listed service OR a waiting request.
+async function planServiceRequest(userId, requestedService, categoryCount) {
+  const current = (await ProviderProfile.findOne({ userId }).select('serviceRequest').lean())?.serviceRequest;
+  const waiting = current?.status === SERVICE_REQUEST_STATUS.PENDING ? current : null;
+  let plan = 'keep';
+  if (requestedService === '' && waiting) plan = 'withdraw';
+  else if (requestedService && requestedService !== waiting?.name) plan = 'new';
+
+  if (plan === 'new') {
+    const existing = await Category.findOne({
+      type: CATEGORY_TYPE.SERVICE, isActive: true,
+      $or: [{ name: new RegExp(`^${escapeRegex(requestedService)}$`, 'i') }, { nameUrdu: requestedService }],
+    }).select('name').lean();
+    if (existing) {
+      throw ApiError.badRequest('This service is already in the list.', { requestedService: `Choose "${existing.name}" from the list instead.` });
+    }
+    if (categoryCount >= 5) {
+      throw ApiError.badRequest('You already offer 5 services.', { requestedService: 'Remove a service first; at most 5 are allowed.' });
+    }
+  }
+  const willWait = plan === 'new' || (plan === 'keep' && waiting);
+  if (categoryCount === 0 && !willWait) {
+    throw ApiError.badRequest('Choose 1 to 5 services you offer.', {
+      categoryIds: 'Choose at least one service, or request yours if it is not in the list.',
+    });
+  }
+  return plan;
+}
+
+// Tells every active administrator about a new service request (D-82).
+async function notifyAdminsOfRequest(userId, name) {
+  const [admins, provider] = await Promise.all([
+    User.find({ role: ROLES.ADMIN, status: ACCOUNT_STATUS.ACTIVE }).distinct('_id'),
+    User.findById(userId).select('name').lean(),
+  ]);
+  await notify(admins, {
+    type: NOTIFICATION_TYPE.SERVICE_REQUEST,
+    title: 'New service requested',
+    message: `${provider?.name ?? 'A provider'} asked for a service that is not listed: "${name}".`,
+    link: '/admin/categories',
+  });
 }
 
 // PUT /api/providers/me: creates the profile on first save, replaces the editable
 // fields afterwards. A field left out of the form is cleared.
 export async function saveOwnProfile(userId, data) {
+  const requestPlan = await planServiceRequest(userId, data.requestedService, data.categoryIds.length);
   const set = {
-    categoryIds: await assertServiceCategories(data.categoryIds),
+    categoryIds: data.categoryIds.length ? await assertServiceCategories(data.categoryIds) : [],
     skills: data.skills ?? [],
     serviceRadiusKm: data.serviceRadiusKm ?? DEFAULT_RADIUS_KM,
   };
@@ -73,12 +128,15 @@ export async function saveOwnProfile(userId, data) {
   }
   if (data.serviceLocation) set.serviceLocation = toGeoPoint(data.serviceLocation);
   else unset.serviceLocation = 1;
+  if (requestPlan === 'new') set.serviceRequest = { name: data.requestedService, status: SERVICE_REQUEST_STATUS.PENDING, requestedAt: new Date() };
+  if (requestPlan === 'withdraw') unset.serviceRequest = 1;
 
   await ProviderProfile.findOneAndUpdate(
     { userId },
     { $set: set, ...(Object.keys(unset).length && { $unset: unset }) },
     { upsert: true, runValidators: true, setDefaultsOnInsert: true }
   );
+  if (requestPlan === 'new') await notifyAdminsOfRequest(userId, data.requestedService);
   return getOwnProfile(userId);
 }
 

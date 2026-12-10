@@ -16,15 +16,25 @@ import Alert from '../../components/ui/Alert.jsx';
 import Badge from '../../components/ui/Badge.jsx';
 import Section from '../../components/ui/Section.jsx';
 import LocationPicker from '../../components/map/LocationPicker.jsx';
+import ServiceRequestField from '../../components/providers/ServiceRequestField.jsx';
 
 const MAX_SERVICES = 5;
 const MAX_SKILLS = 10;
 
+// What to send about a service that is not listed (D-82): the typed name, '' to withdraw
+// a waiting request when the box is unticked, or nothing to leave it as it is.
+function requestedServiceFor(form, profile) {
+  if (form.requestOpen && form.requestedService.trim()) return form.requestedService.trim();
+  if (!form.requestOpen && profile?.serviceRequest?.status === 'pending') return '';
+  return undefined;
+}
+
 // The form keeps text in inputs; this turns it into what the server expects.
-function toRequest(form) {
+function toRequest(form, profile) {
   const number = (text) => (text === '' ? undefined : Number(text));
   return {
     categoryIds: form.categoryIds,
+    requestedService: requestedServiceFor(form, profile),
     skills: form.skills.split(',').map((s) => s.trim()).filter(Boolean),
     experienceYears: number(form.experienceYears),
     visitCharge: number(form.visitCharge),
@@ -36,7 +46,10 @@ function toRequest(form) {
 }
 
 function toForm(profile) {
+  const waiting = profile?.serviceRequest?.status === 'pending';
   return {
+    requestOpen: waiting,
+    requestedService: waiting ? profile.serviceRequest.name : '',
     categoryIds: profile ? profile.categories.map((c) => c.id) : [],
     skills: profile ? profile.skills.join(', ') : '',
     experienceYears: profile?.experienceYears != null ? String(profile.experienceYears) : '',
@@ -48,10 +61,21 @@ function toForm(profile) {
   };
 }
 
-function validate(form) {
+function validate(form, profile, categories, language) {
   const errors = {};
   const skills = form.skills.split(',').map((s) => s.trim()).filter(Boolean);
-  if (form.categoryIds.length < 1 || form.categoryIds.length > MAX_SERVICES) errors.categoryIds = 'providerProfile.errors.services';
+  // A service that is not listed (D-82): 3 to 60 characters, not a listed name, and room for it.
+  const requested = form.requestOpen ? form.requestedService.trim() : '';
+  if (form.requestOpen) {
+    const same = (c) => [c.name, c.nameUrdu].some((n) => n && n.toLowerCase() === requested.toLowerCase());
+    const listed = categories.find(same);
+    const isNew = requested !== profile?.serviceRequest?.name || profile?.serviceRequest?.status !== 'pending';
+    if (requested.length < 3 || requested.length > 60) errors.requestedService = 'providerProfile.request.errors.length';
+    else if (listed) errors.requestedService = ['providerProfile.request.errors.listed', { name: categoryName(listed, language) }];
+    else if (isNew && form.categoryIds.length >= MAX_SERVICES) errors.requestedService = ['providerProfile.request.errors.full', { max: MAX_SERVICES }];
+  }
+  const hasRequest = requested && !errors.requestedService;
+  if (form.categoryIds.length > MAX_SERVICES || (form.categoryIds.length < 1 && !hasRequest)) errors.categoryIds = 'providerProfile.errors.servicesOrRequest';
   if (skills.length > MAX_SKILLS || skills.some((s) => s.length > 40)) errors.skills = 'providerProfile.errors.skills';
   const years = Number(form.experienceYears);
   if (form.experienceYears !== '' && (!Number.isInteger(years) || years < 0 || years > 50)) errors.experienceYears = 'providerProfile.errors.experience';
@@ -78,17 +102,21 @@ function ProfileForm({ profile, onSaved }) {
 
   async function onSubmit(e) {
     e.preventDefault();
-    const found = validate(form);
+    const found = validate(form, profile, categories, i18n.language);
     setErrors(found);
     setResult(null);
     if (Object.keys(found).length) return;
     setBusy(true);
     try {
-      const saved = await saveMyProfile(toRequest(form));
+      const saved = await saveMyProfile(toRequest(form, profile));
       onSaved(saved);
+      const waiting = saved.serviceRequest?.status === 'pending';
+      setForm((f) => ({ ...f, requestOpen: waiting, requestedService: waiting ? saved.serviceRequest.name : '' }));
       setResult({ tone: 'success', text: t(saved.serviceLocation ? 'providerProfile.saved' : 'providerProfile.savedNoLocation') });
     } catch (err) {
-      setResult({ tone: 'error', text: t(describeError(err).key ?? 'providerProfile.errors.save') });
+      const { key, fields } = describeError(err);
+      if (fields.requestedService) setErrors({ requestedService: 'providerProfile.request.errors.server' });
+      setResult({ tone: 'error', text: t(key ?? 'providerProfile.errors.save') });
     } finally {
       setBusy(false);
     }
@@ -121,6 +149,17 @@ function ProfileForm({ profile, onSaved }) {
             })}
           </div>
           {errors.categoryIds && <p className="text-sm text-danger">{t(errors.categoryIds, { max: MAX_SERVICES })}</p>}
+          <ServiceRequestField
+            request={profile?.serviceRequest}
+            open={form.requestOpen}
+            name={form.requestedService}
+            error={errors.requestedService}
+            onChange={(change) => setForm((f) => ({
+              ...f,
+              ...(change.open !== undefined && { requestOpen: change.open }),
+              ...(change.name !== undefined && { requestedService: change.name }),
+            }))}
+          />
         </fieldset>
 
         <TextField label={t('providerProfile.skills')} value={form.skills} onChange={set('skills')} error={errors.skills && t(errors.skills)} hint={t('providerProfile.skillsHint')} />

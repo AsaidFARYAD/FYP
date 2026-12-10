@@ -21,6 +21,15 @@ export async function decideVerification(profileId, decision, note) {
   return (await api.patch(`/admin/verifications/${profileId}`, { decision, ...(note && { note }) })).data.verification;
 }
 
+// ---- Service requests from providers (D-82) ----
+export async function fetchServiceRequests() {
+  return (await api.get('/admin/service-requests')).data;
+}
+// body: { decision: 'add', name, nameUrdu } | { decision: 'existing', categoryId } | { decision: 'reject', note }
+export async function decideServiceRequest(profileId, body) {
+  return (await api.patch(`/admin/service-requests/${profileId}`, body)).data.request;
+}
+
 // ---- Shop approval (FR-9.2) ----
 export async function fetchAdminShops(status = 'pending', page = 1) {
   return (await api.get('/admin/shops', { params: { status, page } })).data;

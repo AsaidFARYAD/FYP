@@ -21,7 +21,8 @@ export const PAGE_SIZE = 20;
 
 // Builds the MongoDB filter from the keyword and the FR-2.4 filters.
 async function buildFilter({ q, categoryId, minRating, verified, availability, maxPrice }) {
-  const filter = {};
+  // A provider with no listed service yet (only a waiting service request, D-82) is not shown.
+  const filter = { 'categoryIds.0': { $exists: true } };
   if (categoryId) filter.categoryIds = new mongoose.Types.ObjectId(categoryId); // aggregation does not convert ids itself
   if (q) {
     const pattern = new RegExp(escapeRegex(q), 'i');

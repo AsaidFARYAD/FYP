@@ -14,6 +14,22 @@ const reasonField = (field = 'reason', { required = true } = {}) => {
 
 // ---- Verification queue (FR-9.1) ----
 export const verificationListRules = [page];
+
+// Service requests (D-82): add as a new service, match to an existing one, or reject with a note.
+export const serviceRequestDecisionRules = [
+  mongoIdParam(),
+  body('decision').isIn(['add', 'existing', 'reject']).withMessage('Choose add, existing or reject.'),
+  body('name').if(body('decision').equals('add'))
+    .isString().withMessage('Write the service name.').bail().trim()
+    .isLength({ min: 3, max: 60 }).withMessage('The name must be 3 to 60 characters.'),
+  body('nameUrdu').if(body('decision').equals('add')).optional({ values: 'falsy' })
+    .isString().trim().isLength({ max: 60 }).withMessage('The Urdu name must be at most 60 characters.'),
+  body('categoryId').if(body('decision').equals('existing'))
+    .isMongoId().withMessage('Choose a listed service.'),
+  body('note').if(body('decision').equals('reject'))
+    .isString().withMessage('Tell the provider why.').bail().trim()
+    .isLength({ min: 3, max: 500 }).withMessage('The note must be 3 to 500 characters.'),
+];
 export const cnicRules = [mongoIdParam(), param('side').isIn(['front', 'back']).withMessage('Unknown side.')];
 export const verificationDecisionRules = [
   mongoIdParam(),

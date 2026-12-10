@@ -2,7 +2,7 @@
 // (SDD Table 4.4, Figure 4.21). One profile per provider account (1:1).
 import mongoose from 'mongoose';
 import { COLLECTIONS } from '../constants/collections.js';
-import { AVAILABILITY, VERIFICATION_STATUS, values } from '../constants/enums.js';
+import { AVAILABILITY, VERIFICATION_STATUS, SERVICE_REQUEST_STATUS, values } from '../constants/enums.js';
 import { pointSchema } from '../database/pointSchema.js';
 
 const { ObjectId } = mongoose.Schema.Types;
@@ -23,6 +23,21 @@ const verificationSchema = new mongoose.Schema(
     cnicFront: { type: String, select: false },
     cnicBack: { type: String, select: false },
     note: { type: String, maxlength: 500 },
+    reviewedBy: { type: ObjectId, ref: 'User' },
+    reviewedAt: { type: Date },
+  },
+  { _id: false }
+);
+
+// A service the provider offers that is not in the list yet (D-82). One request at a time;
+// the administrator adds it as a new category, matches it to an existing one, or rejects it.
+const serviceRequestSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 60 },
+    status: { type: String, enum: values(SERVICE_REQUEST_STATUS), default: SERVICE_REQUEST_STATUS.PENDING },
+    note: { type: String, maxlength: 500 }, // the admin's reason when rejecting
+    categoryId: { type: ObjectId, ref: 'Category' }, // the service it became, when approved
+    requestedAt: { type: Date, default: Date.now },
     reviewedBy: { type: ObjectId, ref: 'User' },
     reviewedAt: { type: Date },
   },
@@ -50,6 +65,7 @@ const providerProfileSchema = new mongoose.Schema(
       default: AVAILABILITY.AVAILABLE,
     },
     verification: { type: verificationSchema, default: () => ({}) },
+    serviceRequest: { type: serviceRequestSchema, default: undefined },
     ratingAvg: { type: Number, min: 0, max: 5, default: 0 },
     ratingCount: { type: Number, min: 0, default: 0 },
     acceptedJobs: { type: Number, min: 0, default: 0 },
@@ -61,6 +77,8 @@ const providerProfileSchema = new mongoose.Schema(
 
 providerProfileSchema.index({ serviceLocation: '2dsphere' });
 providerProfileSchema.index({ categoryIds: 1, 'verification.status': 1 });
+// Admin queue of service requests, oldest first (D-82)
+providerProfileSchema.index({ 'serviceRequest.status': 1, 'serviceRequest.requestedAt': 1 }, { sparse: true });
 
 // Tp = completed / accepted (BR-4). A provider with no accepted jobs scores 0.
 providerProfileSchema.methods.reliability = function reliability() {

@@ -6,6 +6,7 @@ import * as accounts from './accounts.service.js';
 import * as stats from './stats.service.js';
 import * as model from './model.service.js';
 import * as settings from './settings.service.js';
+import * as serviceRequests from './serviceRequests.service.js';
 
 export async function listVerifications(req, res) {
   res.json(await approvals.listVerifications(req.valid));
@@ -21,6 +22,15 @@ export async function cnicImage(req, res) {
 export async function decideVerification(req, res) {
   const { id, ...data } = req.valid;
   res.json({ verification: await approvals.decideVerification(req.user.id, id, data) });
+}
+
+export async function listServiceRequests(req, res) {
+  res.json(await serviceRequests.listServiceRequests());
+}
+
+export async function decideServiceRequest(req, res) {
+  const { id, ...data } = req.valid;
+  res.json({ request: await serviceRequests.decideServiceRequest(req.user.id, id, data) });
 }
 
 export async function listShops(req, res) {

@@ -25,7 +25,7 @@ Authentication, the own account and categories are in [increment-1.md](increment
 | Method and path | Who | Body / query | Success |
 |---|---|---|---|
 | `GET /api/providers/me` | P | | `200 { profile }` (null before the first save), with own verification status and note |
-| `PUT /api/providers/me` | P | `categoryIds[]` (1–5 services), optional `skills[], experienceYears, bio, workingHours, serviceLocation {lat, lng}, serviceRadiusKm (1–25), visitCharge` | `200 { profile }`; verification fields in the body are ignored |
+| `PUT /api/providers/me` | P | `categoryIds[]` (1–5 services; 0 allowed only with a waiting service request), optional `requestedService` (a service that is not listed, 3–60 characters; `''` withdraws a waiting request, D-82), `skills[], experienceYears, bio, workingHours, serviceLocation {lat, lng}, serviceRadiusKm (1–25), visitCharge` | `200 { profile }`; verification fields in the body are ignored |
 | `POST /api/providers/me/photo` | P | *form* `photo` | `200`; only JPEG, PNG or WebP, at most 2 MB each |
 | `POST /api/providers/me/work-photos` | P | *form* `photos` (at most 6 in total) | `200` |
 | `DELETE /api/providers/me/work-photos/:fileName` | P | | `200` |
@@ -105,6 +105,8 @@ Authentication, the own account and categories are in [increment-1.md](increment
 | `GET /api/admin/verifications` | optional `page` | `200 { providers, total }`: waiting providers, oldest first, no CNIC paths |
 | `GET /api/admin/verifications/:id/cnic/front` (or `/back`) | | `200` the image, not cached (SEC-5) |
 | `PATCH /api/admin/verifications/:id` | `decision`: `approve`, or `reject` with `note` | `200 { verification }`; the provider gets a notification and an email |
+| `GET /api/admin/service-requests` | | `200 { requests }`: services providers asked for that are not listed, oldest first (D-82) |
+| `PATCH /api/admin/service-requests/:id` (provider profile id) | `decision`: `add` (with `name`, optional `nameUrdu`), `existing` (with `categoryId`), or `reject` (with `note`) | `200 { request }`; `add` creates the service category; the provider gets the service, a notification and an email; `409` if already decided or the name is taken |
 | `GET /api/admin/shops` | optional `status` (`pending, approved, suspended, rejected`), `page` | `200 { shops, total }` |
 | `PATCH /api/admin/shops/:id` | `action`: `approve`, `reject` (with `note`), `suspend` (with `note`), `restore` | `200 { shop }` |
 | `GET /api/admin/reports` | optional `status` (`open, upheld, dismissed`), `page` | `200 { reports, total, reportThreshold }` with the content, reporter, owner and the owner's upheld reports in 30 days |
