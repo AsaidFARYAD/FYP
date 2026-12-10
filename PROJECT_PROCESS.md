@@ -17,12 +17,13 @@ Functional requirements come from the SDD. Decisions beyond it are in [docs/deci
 | **Increment 6: Administration** | **Done.** Decisions D-68 to D-76. Backend (queues, moderation, accounts, merge, statistics, retraining, settings, log, backup), eight admin pages in EN/UR/HI, browser check, Postman 113/113 |
 | **Final requirements check** | **Done** (D-77): every SDD requirement checked, report in docs/test-reports/final-requirements-check.md. Open: collected dataset (AI-1/AI-2), deployment items, a short user test (USE-1/2), other browsers (COMP-1), FR-2.6 (a "could") |
 | Tests (2026-12-09) | Server 187/187 with the test database (75 without it); AI service 35/35; client 41/41; production build succeeds; `npm run perf:check` passes |
-| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: new logo (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
+| Git | Branch `main`, pushed to github.com/AsaidFARYAD/FYP (public). Latest work: providers map on the home page (top row below; its id is in `git log`, a commit cannot contain its own id). Commit list below |
 
 ### Commits on `main`
 | Commit | Date | What |
 |---|---|---|
-| latest | 2026-12-10 | New logo (connected neighbours), browser-tab icon and brand files, D-79 |
+| latest | 2026-12-10 | Providers map on the home page, D-80 |
+| `59b5f02` | 2026-12-10 | New logo (connected neighbours), browser-tab icon and brand files, D-79 |
 | `48cb284` | 2026-12-09 | Deployment setup for Render + Atlas: render.yaml, API serves the built client, image sources in the security header, production start, 4 tests, guide, D-78 |
 | `966b20a` | 2026-12-09 | README brought up to date: current test counts, 23 seeded categories, full API reference link, first AI model, Postman, performance, backup and dev commands |
 | `a024728` | 2026-12-09 | Final requirements check: PER-2 limit, performance script and search speed, real top-rated providers on the home page, 360 px top bar, contrast, API reference, report |
@@ -603,3 +604,19 @@ The team replaced the plain map-pin logo, which looked like many map apps, with 
 - `client/public/favicon.svg` is the new browser-tab icon. There was none before.
 - `docs/brand/logo.svg` and `docs/brand/logo-light.svg` (green on white) are for the report and slides.
 - **Checked:** the top bar on desktop, and a 360 px phone in Urdu (right to left) with no sideways scrolling. The tab icon is served as `image/svg+xml` and included in the build. Client tests 41/41.
+
+## Providers map on the home page (2026-12-10)
+
+The team asked for a map on the home page so visitors can see providers around them without opening the search page (D-80).
+
+- `client/src/components/providers/ProvidersMap.jsx`: a new section "Providers on the map", placed under the categories. It reuses `MapView` and the normal provider search, so the server did not change.
+- At first the map shows the best-rated verified providers. **Use my location**, or a tap on the map, shows the verified providers who cover that spot, with the radius circle. **Show all again** goes back. A dot opens the provider's profile. **Open full map search** opens the search page on its map view, at the same spot.
+- Text in English, Urdu and Hindi.
+- The map library still loads separately, so the main script grew by only about 1.5 KB compressed (PER-3).
+- **Checked in the browser** with the temporary Postman test accounts, removed afterwards:
+  - 2 dots shown, map tiles load, and a dot opens the profile.
+  - A simulated location in Vehari shows "2 verified providers cover the chosen spot".
+  - Location refused: an error message is shown, and tapping the map still works.
+  - 360 px phone in English and Urdu (right to left): no sideways scrolling.
+  - Client tests 41/41, and the build passes.
+- A real phone's location prompt was not tested; the browser pane cannot share a location.

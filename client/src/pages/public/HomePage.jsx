@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import SearchBar from '../../components/providers/SearchBar.jsx';
 import CategoryGrid from '../../components/providers/CategoryGrid.jsx';
 import ProviderCard from '../../components/providers/ProviderCard.jsx';
+import ProvidersMap from '../../components/providers/ProvidersMap.jsx';
 import Button from '../../components/ui/Button.jsx';
 import Icon from '../../components/ui/Icon.jsx';
 import { searchProviders } from '../../api/search.js';
@@ -75,6 +76,12 @@ export default function HomePage() {
       <section className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-14 pt-4 lg:px-8">
         <SectionHeading title={t('categories.title')} />
         <CategoryGrid state={categoryState} />
+      </section>
+
+      {/* Providers on the map (D-80): see who works nearby without leaving the home page */}
+      <section className="mx-auto flex max-w-[1280px] flex-col gap-6 px-5 pb-14 lg:px-8">
+        <SectionHeading title={t('providers.mapTitle')} subtitle={t('providers.mapSubtitle')} />
+        <ProvidersMap />
       </section>
 
       {/* Top-rated providers: real search results; hidden while there are none */}

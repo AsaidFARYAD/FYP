@@ -120,7 +120,15 @@
     "notVerified": "Not verified",
     "topTitle": "Top-rated providers",
     "topSubtitle": "Verified providers with the best ratings. Search to see who covers your area.",
-    "seeAll": "See all providers"
+    "seeAll": "See all providers",
+    "mapTitle": "Providers on the map",
+    "mapSubtitle": "Tap a dot to open the provider's profile. Use your location, or tap the map, to see who covers that spot.",
+    "mapCount": "{{count}} verified providers on the map",
+    "mapCountNear": "{{count}} verified providers cover the chosen spot",
+    "mapEmpty": "No verified providers on the map yet.",
+    "mapEmptyNear": "No verified provider covers the chosen spot yet. Try the full search with a bigger radius.",
+    "mapShowAll": "Show all again",
+    "mapOpenSearch": "Open full map search"
   },
   "reasons": {
     "exactMatchClose": "exact category match, very close to you",
