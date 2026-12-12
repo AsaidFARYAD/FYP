@@ -106,6 +106,7 @@ API reference: [docs/api/README.md](docs/api/README.md) (every endpoint, Increme
 | Command | What it does |
 |---|---|
 | `npm run dev:postman-accounts` | Creates the 6 Postman test accounts; add `-- remove` to delete them and their data |
+| `npm run dev:demo-data` | Fills the local database with realistic demo data around Vehari (customers, verified providers, shops, jobs, offers, reviews; password `Demo12345`); add `-- remove` to delete it |
 | `npx -y newman@6 run docs/postman/increment-6.postman_collection.json --working-dir docs/postman` | Runs a Postman collection from the project root (API and AI service running; change the number for other increments). Reports: [docs/test-reports/](docs/test-reports/) |
 | `npm run perf:check` | Measures PER-1, PER-2 and PER-4 with 10,000 generated providers. Needs `$env:PERF_MONGODB_URI` set to a database whose name contains `perf` (it is dropped afterwards) and the AI service running |
 | `npm run backup` | Copies the database with `mongodump` and keeps the newest 14 copies; nightly when `BACKUP_ENABLED=true` |

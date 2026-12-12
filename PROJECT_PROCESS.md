@@ -669,3 +669,24 @@ The team asked for more services with photos in "Browse by service", as a slider
   - the admin added it with an Urdu name, and the provider got the service and the notification.
 - The test service and notifications were removed from the local database afterwards.
 - Not checked: the email itself (no SMTP locally; it is printed in the API window), and the new admin list on a phone screen.
+
+## Demo data and real screenshots for the report (2026-12-12)
+
+**Why:** the report's user-interface figures were drawn mockups, and on a fresh database every screen is empty. Real screenshots of the built system need realistic data.
+
+**What was added (D-83):**
+- `npm run dev:demo-data` in `server` (development only). It creates fixed `demo.*@example.com` accounts around Vehari, all with the password `Demo12345`:
+  - an admin, 4 customers, 10 verified providers, 1 provider waiting for verification and 1 provider with a waiting service request;
+  - 2 approved shops with catalogues and offers, and 1 shop waiting for approval;
+  - open, assigned and completed jobs with offers, messages, reviews, notifications and one open report.
+- Ratings come from the app's own `refreshRating`, so they match what the app would compute.
+- Work photos are copies of the licensed service photos; the CNIC images are grey placeholders (`server/scripts/demo-assets`), not real cards.
+- Running it again first removes the old demo data; `npm run dev:demo-data -- remove` only removes it.
+
+**Screenshots:** 13 screens (search, post a job with the AI suggestion, provider dashboard, shop page, admin verification, home page, home map, job offers, assigned job, admin dashboard, service requests, Urdu search, mobile home) were taken from the running site with headless Edge at 1440 px wide (390 px for the phone). The report files themselves are kept outside the repository.
+
+**Checked:**
+- The script ran twice in a row: the second run removed the 20 demo accounts, 17 jobs and 3 shops and created them again, with no leftover photo files.
+- Ratings and reliability looked right (for example 4.67 from 3 reviews).
+- Every screenshot was looked at; the Postman test accounts were set to deactivated only while the screenshots were taken and then set back to active.
+- Not checked: no server or client code changed, so the test suites were not re-run.

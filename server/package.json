@@ -20,6 +20,7 @@
     "seed:admin": "node --env-file=.env scripts/seedAdmin.js",
     "seed:settings": "node --env-file=.env scripts/seedSettings.js",
     "seed:categories": "node --env-file=.env scripts/seedCategories.js",
+    "dev:demo-data": "node --env-file=.env scripts/devDemoData.js",
     "dev:verify-provider": "node --env-file=.env scripts/devVerifyProvider.js",
     "dev:postman-accounts": "node --env-file=.env scripts/devPostmanAccounts.js",
     "dev:approve-shop": "node --env-file=.env scripts/devApproveShop.js",
